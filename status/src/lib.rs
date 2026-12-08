@@ -1,5 +1,11 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
+pub fn get(byte: u8, index: u8) -> u8 {
+    if index > 7 {
+        panic!("Index is out of range.");
+    } else {
+        // Shift all bits to the right and keep 1
+        let bit = (byte >> index) & 1;
+        bit
+    }
 }
 
 #[cfg(test)]
@@ -7,8 +13,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
+    fn get_bit() {
+        let bit_1 = get(0b0100_0001, 0);
+        assert_eq!(bit_1, 1);
+
+        let bit_0 = get(0b0100_0001, 2);
+        assert_eq!(bit_0, 0);
     }
 }
