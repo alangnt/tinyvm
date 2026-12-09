@@ -21,6 +21,14 @@ pub fn clear(byte: &mut u8, index: u8) {
     if index > 7 {
         panic!("index out of bounds");
     } else {
+        *byte &= !(1u8 << index);
+    }
+}
+
+pub fn toggle(byte: &mut u8, index: u8) {
+    if index > 7 {
+        panic!("index out of bounds");
+    } else {
         *byte ^= 1u8 << index;
     }
 }
@@ -93,5 +101,28 @@ mod tests {
 
         // Set bit with an out of bounds index
         clear(&mut bit, 8);
+    }
+
+    #[test]
+    fn toggle_bit() {
+        let mut bit: u8 = 0b0100_0001;
+
+        // Toggle bit at index 0
+        toggle(&mut bit, 0);
+        assert_eq!(bit, 0b0100_0000);
+
+        // Toggle bit at index 1
+        // while reusing the same byte
+        toggle(&mut bit, 1);
+        assert_eq!(bit, 0b0100_0010);
+    }
+
+    #[test]
+    #[should_panic(expected = "index out of bounds")]
+    fn toggle_bit_index_out_of_bounds() {
+        let mut bit: u8 = 0b0100_0001;
+
+        // Toggle bit with an out of bounds index
+        toggle(&mut bit, 8);
     }
 }
