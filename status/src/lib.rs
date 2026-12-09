@@ -1,6 +1,6 @@
 #[derive(Default)]
 pub struct Status {
-    byte: u8,
+    pub byte: u8,
 }
 
 impl Status {
