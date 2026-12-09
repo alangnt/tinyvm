@@ -1,10 +1,11 @@
-pub fn get(byte: u8, index: u8) -> u8 {
+pub fn get(byte: u8, index: u8) -> bool {
     if index > 7 {
         panic!("index out of bounds");
     } else {
         // Shift all bits to the right and keep 1
         let bit = (byte >> index) & 1;
-        bit
+        // Checks if bit is set
+        bit != 0
     }
 }
 
@@ -15,10 +16,10 @@ mod tests {
     #[test]
     fn get_bit() {
         let bit_1 = get(0b0100_0001, 0);
-        assert_eq!(bit_1, 1);
+        assert_eq!(bit_1, true);
 
         let bit_0 = get(0b0100_0001, 2);
-        assert_eq!(bit_0, 0);
+        assert_eq!(bit_0, false);
     }
 
     #[test]
