@@ -9,27 +9,30 @@ pub fn get(byte: u8, index: u8) -> bool {
     }
 }
 
-pub fn set(byte: &mut u8, index: u8) {
+pub fn set(byte: &mut u8, index: u8) -> u8 {
     if index > 7 {
         panic!("index out of bounds");
     } else {
         *byte |= 1u8 << index;
+        *byte
     }
 }
 
-pub fn clear(byte: &mut u8, index: u8) {
+pub fn clear(byte: &mut u8, index: u8) -> u8 {
     if index > 7 {
         panic!("index out of bounds");
     } else {
         *byte &= !(1u8 << index);
+        *byte
     }
 }
 
-pub fn toggle(byte: &mut u8, index: u8) {
+pub fn toggle(byte: &mut u8, index: u8) -> u8 {
     if index > 7 {
         panic!("index out of bounds");
     } else {
         *byte ^= 1u8 << index;
+        *byte
     }
 }
 
@@ -55,7 +58,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn get_bit() {
+    fn get_bit_is_set() {
         let bit: u8 = 0x41;
 
         // Get bit at index 0
@@ -76,71 +79,71 @@ mod tests {
 
     #[test]
     fn set_bit() {
-        let mut bit: u8 = 0x41;
+        let mut byte: u8 = 0x41;
 
         // Set bit at index 1 to 1
-        set(&mut bit, 1);
-        assert_eq!(bit, 0x43);
+        let mut byte: u8 = set(&mut byte, 1);
+        assert_eq!(byte, 0x43);
 
         // Set bit at index 2 to 1
         // while reusing the same byte
-        set(&mut bit, 2);
-        assert_eq!(bit, 0x47);
+        let byte: u8 = set(&mut byte, 2);
+        assert_eq!(byte, 0x47);
     }
 
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn set_bit_index_out_of_bounds() {
-        let mut bit: u8 = 0x41;
+        let mut byte: u8 = 0x41;
 
         // Set bit with an out of bounds index
-        set(&mut bit, 8);
+        set(&mut byte, 8);
     }
 
     #[test]
     fn clear_bit() {
-        let mut bit: u8 = 0x41;
+        let mut byte: u8 = 0x41;
 
         // Clear bit at index 0
-        clear(&mut bit, 0);
-        assert_eq!(bit, 0x40);
+        let mut byte: u8 = clear(&mut byte, 0);
+        assert_eq!(byte, 0x40);
 
         // Clear bit at index 6
         // while reusing the same byte
-        clear(&mut bit, 6);
-        assert_eq!(bit, 0x00);
+        let byte: u8 = clear(&mut byte, 6);
+        assert_eq!(byte, 0x00);
     }
 
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn clear_bit_index_out_of_bounds() {
-        let mut bit: u8 = 0x41;
+        let mut byte: u8 = 0x41;
 
         // Set bit with an out of bounds index
-        clear(&mut bit, 8);
+        clear(&mut byte, 8);
     }
 
     #[test]
     fn toggle_bit() {
-        let mut bit: u8 = 0x41;
+        let mut byte: u8 = 0x41;
 
         // Toggle bit at index 0
-        toggle(&mut bit, 0);
-        assert_eq!(bit, 0x40);
+        let mut byte: u8 = toggle(&mut byte, 0);
+        assert_eq!(byte, 0x40);
 
         // Toggle bit at index 1
         // while reusing the same byte
-        toggle(&mut bit, 1);
-        assert_eq!(bit, 0x42);
+        let byte: u8 = toggle(&mut byte, 1);
+        assert_eq!(byte, 0x42);
     }
 
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn toggle_bit_index_out_of_bounds() {
-        let mut bit: u8 = 0x41;
+        let mut byte: u8 = 0x41;
 
         // Toggle bit with an out of bounds index
-        toggle(&mut bit, 8);
+        toggle(&mut byte, 8);
     }
 
     #[test]
