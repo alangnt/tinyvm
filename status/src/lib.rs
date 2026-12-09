@@ -63,11 +63,11 @@ mod tests {
 
         // Get bit at index 0
         let bit_index_0 = get(bit, 0);
-        assert_eq!(bit_index_0, true);
+        assert!(bit_index_0);
 
         // Get bit at index 2
         let bit_index_2 = get(bit, 2);
-        assert_eq!(bit_index_2, false);
+        assert!(!bit_index_2);
     }
 
     #[test]
