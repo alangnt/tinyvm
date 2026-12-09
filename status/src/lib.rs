@@ -87,6 +87,11 @@ mod tests {
 
         // Set bit at index 2 to 1
         // while reusing the same byte
+        let mut byte: u8 = set(&mut byte, 2);
+        assert_eq!(byte, 0x47);
+
+        // Set same bit as step before
+        // should be left unchanged
         let byte: u8 = set(&mut byte, 2);
         assert_eq!(byte, 0x47);
     }
@@ -110,6 +115,11 @@ mod tests {
 
         // Clear bit at index 6
         // while reusing the same byte
+        let mut byte: u8 = clear(&mut byte, 6);
+        assert_eq!(byte, 0x00);
+
+        // Clear same bit as step before
+        // should be left unchanged
         let byte: u8 = clear(&mut byte, 6);
         assert_eq!(byte, 0x00);
     }
@@ -133,8 +143,14 @@ mod tests {
 
         // Toggle bit at index 1
         // while reusing the same byte
-        let byte: u8 = toggle(&mut byte, 1);
+        let mut byte: u8 = toggle(&mut byte, 1);
         assert_eq!(byte, 0x42);
+
+        // Toggle same bit as step before
+        // should get back to the byte from
+        // two steps before
+        let byte: u8 = toggle(&mut byte, 1);
+        assert_eq!(byte, 0x40);
     }
 
     #[test]
