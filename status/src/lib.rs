@@ -33,6 +33,18 @@ pub fn toggle(byte: &mut u8, index: u8) {
     }
 }
 
+pub fn count(byte: u8) -> u8 {
+    let mut count: u8 = 0;
+
+    for index in 0..8 {
+        if get(byte, index) {
+            count += 1;
+        }
+    }
+
+    count
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,5 +136,21 @@ mod tests {
 
         // Toggle bit with an out of bounds index
         toggle(&mut bit, 8);
+    }
+
+    #[test]
+    fn count_bits_set() {
+        let first_byte: u8 = 0b0100_0001;
+        let second_byte: u8 = 0b0101_1001;
+
+        // Count bits that are set
+        // from a first byte
+        let first_byte_count = count(first_byte);
+        assert_eq!(first_byte_count, 2);
+
+        // Count bits that are set
+        // from a second byte
+        let second_byte_count = count(second_byte);
+        assert_eq!(second_byte_count, 4);
     }
 }
