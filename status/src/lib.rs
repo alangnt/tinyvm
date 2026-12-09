@@ -17,6 +17,14 @@ pub fn set(byte: &mut u8, index: u8) {
     }
 }
 
+pub fn clear(byte: &mut u8, index: u8) {
+    if index > 7 {
+        panic!("index out of bounds");
+    } else {
+        *byte ^= 1u8 << index;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,5 +70,28 @@ mod tests {
 
         // Set bit with an out of bounds index
         set(&mut bit, 8);
+    }
+
+    #[test]
+    fn clear_bit() {
+        let mut bit: u8 = 0b0100_0001;
+
+        // Clear bit at index 0
+        clear(&mut bit, 0);
+        assert_eq!(bit, 0b0100_0000);
+
+        // Clear bit at index 6
+        // while reusing the same byte
+        clear(&mut bit, 6);
+        assert_eq!(bit, 0b0000_0000);
+    }
+
+    #[test]
+    #[should_panic(expected = "index out of bounds")]
+    fn clear_bit_index_out_of_bounds() {
+        let mut bit: u8 = 0b0100_0001;
+
+        // Set bit with an out of bounds index
+        clear(&mut bit, 8);
     }
 }
