@@ -1,10 +1,11 @@
+#[derive(Default)]
 pub struct Status {
     byte: u8,
 }
 
 impl Status {
-    pub fn new(byte: u8) -> Self {
-        Self { byte }
+    pub fn new() -> Self {
+        Self::default()
     }
 
     pub fn get(&self, index: u8) -> bool {
@@ -71,7 +72,8 @@ mod tests {
 
     #[test]
     fn get_bit_is_set() {
-        let status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
+        status.byte = 0x41;
 
         // Get bit at index 0
         let bit_index_0 = status.get(0);
@@ -85,7 +87,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn get_bit_index_out_of_bounds() {
-        let status: Status = Status::new(0x41);
+        let status: Status = Status::new();
 
         // Get bit with an out of bounds index
         status.get(8);
@@ -93,7 +95,8 @@ mod tests {
 
     #[test]
     fn set_bit() {
-        let mut status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
+        status.byte = 0x41;
 
         // Set bit at index 1 to 1
         let byte: u8 = status.set(1);
@@ -113,7 +116,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn set_bit_index_out_of_bounds() {
-        let mut status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
 
         // Set bit with an out of bounds index
         status.set(8);
@@ -121,7 +124,8 @@ mod tests {
 
     #[test]
     fn clear_bit() {
-        let mut status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
+        status.byte = 0x41;
 
         // Clear bit at index 0
         let byte: u8 = status.clear(0);
@@ -141,7 +145,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn clear_bit_index_out_of_bounds() {
-        let mut status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
 
         // Set bit with an out of bounds index
         status.clear(8);
@@ -149,7 +153,8 @@ mod tests {
 
     #[test]
     fn toggle_bit() {
-        let mut status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
+        status.byte = 0x41;
 
         // Toggle bit at index 0
         let byte: u8 = status.toggle(0);
@@ -170,7 +175,7 @@ mod tests {
     #[test]
     #[should_panic(expected = "index out of bounds")]
     fn toggle_bit_index_out_of_bounds() {
-        let mut status: Status = Status::new(0x41);
+        let mut status: Status = Status::new();
 
         // Toggle bit with an out of bounds index
         status.toggle(8);
@@ -178,8 +183,10 @@ mod tests {
 
     #[test]
     fn count_bits_set() {
-        let first_status: Status = Status::new(0x41);
-        let second_status: Status = Status::new(0x59);
+        let mut first_status: Status = Status::new();
+        first_status.byte = 0x41;
+        let mut second_status: Status = Status::new();
+        second_status.byte = 0x59;
 
         // Count bits that are set
         // from a first byte
@@ -194,8 +201,10 @@ mod tests {
 
     #[test]
     fn format_byte_to_binary() {
-        let first_status: Status = Status::new(0x41);
-        let second_status: Status = Status::new(0x59);
+        let mut first_status: Status = Status::new();
+        first_status.byte = 0x41;
+        let mut second_status: Status = Status::new();
+        second_status.byte = 0x59;
 
         // Count bits that are set
         // from a first byte

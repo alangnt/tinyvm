@@ -1,5 +1,5 @@
 fn main() {
-    let status: status::Status = status::Status::new(0x41);
+    let status: status::Status = status::Status::new();
 
     let is_set = status.get(2);
     println!("{}", is_set);
