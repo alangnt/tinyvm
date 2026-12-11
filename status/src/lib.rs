@@ -8,7 +8,7 @@ impl Status {
         Self::default()
     }
 
-    pub fn get(&self, index: u8) -> bool {
+    pub fn is_set(&self, index: u8) -> bool {
         if index > 7 {
             panic!("index out of bounds");
         } else {
@@ -50,7 +50,7 @@ impl Status {
         let mut count: u8 = 0;
 
         for index in 0..8 {
-            if self.get(index) {
+            if self.is_set(index) {
                 count += 1;
             }
         }
@@ -71,26 +71,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn get_bit_is_set() {
+    fn is_bit_set() {
         let mut status: Status = Status::new();
         status.byte = 0x41;
 
-        // Get bit at index 0
-        let bit_index_0 = status.get(0);
+        // Is bit at index 0 set
+        let bit_index_0 = status.is_set(0);
         assert!(bit_index_0);
 
-        // Get bit at index 2
-        let bit_index_2 = status.get(2);
+        // Is bit at index 2 set
+        let bit_index_2 = status.is_set(2);
         assert!(!bit_index_2);
     }
 
     #[test]
     #[should_panic(expected = "index out of bounds")]
-    fn get_bit_index_out_of_bounds() {
+    fn is_bit_set_index_out_of_bounds() {
         let status: Status = Status::new();
 
-        // Get bit with an out of bounds index
-        status.get(8);
+        // Is bit with an out of bounds index set
+        status.is_set(8);
     }
 
     #[test]
@@ -215,5 +215,12 @@ mod tests {
         // from a second byte
         let format_second_byte = second_status.format();
         assert_eq!(format_second_byte, "01011001");
+    }
+
+    #[test]
+    fn build_empty_constructor_with_byte_0() {
+        let status: Status = Status::new();
+
+        assert_eq!(status.byte, 0x00);
     }
 }
