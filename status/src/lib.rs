@@ -26,32 +26,30 @@ impl Status {
         }
     }
 
-    pub fn set(&mut self, index: u8) -> u8 {
+    pub fn set(&mut self, index: u8) {
         if index > 7 {
             panic!("index out of bounds");
         } else {
             self.byte |= 1u8 << index;
-            self.byte
         }
     }
 
-    pub fn clear(&mut self, index: u8) -> u8 {
+    pub fn clear(&mut self, index: u8) {
         if index > 7 {
             panic!("index out of bounds");
         } else {
             self.byte &= !(1u8 << index);
-            self.byte
         }
     }
 
-    pub fn assign(&mut self, index: u8, value: bool) -> u8 {
+    pub fn assign(&mut self, index: u8, value: bool) {
         if index > 7 {
             panic!("index out of bounds");
         } else {
             if value {
-                self.set(index)
+                self.set(index);
             } else {
-                self.clear(index)
+                self.clear(index);
             }
         }
     }

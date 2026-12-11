@@ -41,18 +41,18 @@ fn set_bit() {
     let mut status: Status = Status::from_byte(0x41);
 
     // Set bit at index 1 to 1
-    let byte: u8 = status.set(1);
-    assert_eq!(byte, 0x43);
+    status.set(1);
+    assert_eq!(status.get(), 0x43);
 
     // Set bit at index 2 to 1
     // while reusing the same byte
-    let byte: u8 = status.set(2);
-    assert_eq!(byte, 0x47);
+    status.set(2);
+    assert_eq!(status.get(), 0x47);
 
     // Set same bit as step before
     // should be left unchanged
-    let byte: u8 = status.set(2);
-    assert_eq!(byte, 0x47);
+    status.set(2);
+    assert_eq!(status.get(), 0x47);
 }
 
 #[test]
@@ -69,18 +69,18 @@ fn clear_bit() {
     let mut status: Status = Status::from_byte(0x41);
 
     // Clear bit at index 0
-    let byte: u8 = status.clear(0);
-    assert_eq!(byte, 0x40);
+    status.clear(0);
+    assert_eq!(status.get(), 0x40);
 
     // Clear bit at index 6
     // while reusing the same byte
-    let byte: u8 = status.clear(6);
-    assert_eq!(byte, 0x00);
+    status.clear(6);
+    assert_eq!(status.get(), 0x00);
 
     // Clear same bit as step before
     // should be left unchanged
-    let byte: u8 = status.clear(6);
-    assert_eq!(byte, 0x00);
+    status.clear(6);
+    assert_eq!(status.get(), 0x00);
 }
 
 #[test]
@@ -96,20 +96,20 @@ fn clear_bit_index_out_of_bounds() {
 fn assign_bit() {
     let mut status: Status = Status::from_byte(0x41);
 
-    // Toggle bit at index 0
-    let byte: u8 = status.assign(0, false);
-    assert_eq!(byte, 0x40);
+    // Assign no value at index 0
+    status.assign(0, false);
+    assert_eq!(status.get(), 0x40);
 
-    // Toggle bit at index 1
+    // Assign value at index 1
     // while reusing the same byte
-    let byte: u8 = status.assign(1, true);
-    assert_eq!(byte, 0x42);
+    status.assign(1, true);
+    assert_eq!(status.get(), 0x42);
 
-    // Toggle same bit as step before
+    // Assign no value at index 1
     // should get back to the byte from
     // two steps before
-    let byte: u8 = status.assign(1, false);
-    assert_eq!(byte, 0x40);
+    status.assign(1, false);
+    assert_eq!(status.get(), 0x40);
 }
 
 #[test]
