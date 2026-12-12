@@ -1,3 +1,4 @@
+#[derive(PartialEq)]
 pub enum Instruction {
     PUSH(u8),
     ADD,
@@ -6,7 +7,6 @@ pub enum Instruction {
     HALT,
 }
 
-#[derive(Eq, PartialEq)]
 pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
@@ -38,7 +38,27 @@ impl Machine {
         self.stack.push(*byte);
     }
 
-    pub fn add(&mut self) {}
+    pub fn add(&mut self) {
+        if self.stack.len() < 2 {
+            return;
+        } else {
+            let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
+            let sum = bytes[0] + bytes[1];
+
+            self.stack.push(sum);
+        }
+    }
+
+    pub fn sub(&mut self) {
+        if self.stack.len() < 2 {
+            return;
+        } else {
+            let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
+            let sum = bytes[0] - bytes[1];
+
+            self.stack.push(sum);
+        }
+    }
 
     pub fn read_instructions(&mut self, instructions: &Vec<Instruction>) {
         if instructions.is_empty() {
@@ -53,6 +73,10 @@ impl Machine {
                     Instruction::SUB => break,
                     Instruction::PRINT => break,
                     Instruction::HALT => break,
+                }
+
+                if instruction != &Instruction::HALT {
+                    self.position += 1;
                 }
             }
 
