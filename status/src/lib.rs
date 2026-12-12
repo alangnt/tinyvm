@@ -1,5 +1,6 @@
 use std::fmt;
 
+#[derive(Clone, Copy)]
 pub enum Flag {
     Negative,
     Overflow,
@@ -108,22 +109,22 @@ impl Status {
         self.byte
     }
 
-    pub fn is_set(&self, flag: &Flag) -> bool {
+    pub fn is_set(&self, flag: Flag) -> bool {
         // Shift all bits to the right and keep 1
         let bit = (self.byte >> flag.index()) & 1;
         // Checks if bit is set
         bit != 0
     }
 
-    pub fn set(&mut self, flag: &Flag) {
+    pub fn set(&mut self, flag: Flag) {
         self.byte |= 1u8 << flag.index();
     }
 
-    pub fn clear(&mut self, flag: &Flag) {
+    pub fn clear(&mut self, flag: Flag) {
         self.byte &= !(1u8 << flag.index());
     }
 
-    pub fn assign(&mut self, flag: &Flag, value: bool) {
+    pub fn assign(&mut self, flag: Flag, value: bool) {
         if value {
             self.set(flag);
         } else {
@@ -137,7 +138,7 @@ impl fmt::Display for Status {
         let mut byte = String::new();
 
         for flag in FLAGS {
-            byte.push(flag.letter(self.is_set(&flag)));
+            byte.push(flag.letter(self.is_set(flag)));
         }
 
         write!(f, "{}", byte)

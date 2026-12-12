@@ -20,11 +20,11 @@ fn is_bit_set() {
     let status: Status = Status::from_byte(0x41);
 
     // Is bit at index 0 set
-    let bit_index_0 = status.is_set(&Flag::Carry);
+    let bit_index_0 = status.is_set(Flag::Carry);
     assert!(bit_index_0);
 
     // Is bit at index 2 set
-    let bit_index_2 = status.is_set(&Flag::InterruptDisable);
+    let bit_index_2 = status.is_set(Flag::InterruptDisable);
     assert!(!bit_index_2);
 }
 
@@ -33,17 +33,17 @@ fn set_bit() {
     let mut status: Status = Status::from_byte(0x41);
 
     // Set bit at index 1 to 1
-    status.set(&Flag::Zero);
+    status.set(Flag::Zero);
     assert_eq!(status.get(), 0x43);
 
     // Set bit at index 2 to 1
     // while reusing the same byte
-    status.set(&Flag::InterruptDisable);
+    status.set(Flag::InterruptDisable);
     assert_eq!(status.get(), 0x47);
 
     // Set same bit as step before
     // should be left unchanged
-    status.set(&Flag::InterruptDisable);
+    status.set(Flag::InterruptDisable);
     assert_eq!(status.get(), 0x47);
 }
 
@@ -52,17 +52,17 @@ fn clear_bit() {
     let mut status: Status = Status::from_byte(0x41);
 
     // Clear bit at index 0
-    status.clear(&Flag::Carry);
+    status.clear(Flag::Carry);
     assert_eq!(status.get(), 0x40);
 
     // Clear bit at index 6
     // while reusing the same byte
-    status.clear(&Flag::Overflow);
+    status.clear(Flag::Overflow);
     assert_eq!(status.get(), 0x00);
 
     // Clear same bit as step before
     // should be left unchanged
-    status.clear(&Flag::Overflow);
+    status.clear(Flag::Overflow);
     assert_eq!(status.get(), 0x00);
 }
 
@@ -71,18 +71,18 @@ fn assign_bit() {
     let mut status: Status = Status::from_byte(0x41);
 
     // Assign no value at index 0
-    status.assign(&Flag::Carry, false);
+    status.assign(Flag::Carry, false);
     assert_eq!(status.get(), 0x40);
 
     // Assign value at index 1
     // while reusing the same byte
-    status.assign(&Flag::Zero, true);
+    status.assign(Flag::Zero, true);
     assert_eq!(status.get(), 0x42);
 
     // Assign no value at index 1
     // should get back to the byte from
     // two steps before
-    status.assign(&Flag::Zero, false);
+    status.assign(Flag::Zero, false);
     assert_eq!(status.get(), 0x40);
 }
 
