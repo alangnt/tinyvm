@@ -1,4 +1,18 @@
-#[derive(Default)]
+use std::fmt;
+
+enum Flag {
+    Negative,
+    Overflow,
+    Unused,
+    Break,
+    Decimal,
+    InterruptDisable,
+    Zero,
+    Carry,
+}
+const FLAGS: [char; 8] = ['N', 'V', '-', 'B', 'D', 'I', 'Z', 'C'];
+
+#[derive(Clone, Copy, Default, Debug, Eq, PartialEq)]
 pub struct Status {
     byte: u8,
 }
@@ -52,5 +66,21 @@ impl Status {
                 self.clear(index);
             }
         }
+    }
+}
+
+impl fmt::Display for Status {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let mut byte = String::new();
+
+        for i in (0..=7).rev() {
+            if self.is_set(i) {
+                byte.push('C');
+            } else {
+                byte.push('c');
+            }
+        }
+
+        write!(f, "{}", byte)
     }
 }

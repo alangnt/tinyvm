@@ -1,11 +1,7 @@
 fn main() {
-    let mut status: status::Status = status::Status::new();
+    let status: status::Status = status::Status::from_byte(0xFF);
 
-    let is_set = status.is_set(2);
-    println!("{}", is_set);
+    println!("{}", status.is_set(2));
 
-    status.clear(0);
-    println!("{}", status.get());
-    status.clear(6);
-    println!("{}", status.get());
+    println!("Display: {}", status);
 }
