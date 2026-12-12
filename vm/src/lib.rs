@@ -1,3 +1,9 @@
+#[derive(Debug, PartialEq)]
+pub enum Error {
+    StackOverflow,
+    IndexOutOfRange,
+}
+
 #[derive(Copy, Clone, PartialEq)]
 pub enum Instruction {
     PUSH(u8),
@@ -67,7 +73,7 @@ impl Machine {
         }
     }
 
-    pub fn read_instructions(&mut self, instructions: &Vec<Instruction>) {
+    pub fn run(&mut self, instructions: &Vec<Instruction>) {
         if instructions.is_empty() {
             panic!("instructions must at least contain HALT");
         }
