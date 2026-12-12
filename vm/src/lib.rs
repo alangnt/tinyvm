@@ -8,26 +8,26 @@ pub enum Instruction {
 
 #[derive(Eq, PartialEq)]
 pub struct Machine {
-    old_bytes: Vec<u8>,
-    bytes: Vec<u8>,
+    stack: Vec<u8>,
+    output: Vec<u8>,
     position: usize,
 }
 
 impl Machine {
     pub fn new() -> Self {
         Self {
-            old_bytes: Vec::new(),
-            bytes: Vec::new(),
+            stack: Vec::new(),
+            output: Vec::new(),
             position: 0,
         }
     }
 
-    pub fn get_old_stack(&self) -> &Vec<u8> {
-        &self.old_bytes
+    pub fn get_stack(&self) -> &Vec<u8> {
+        &self.stack
     }
 
-    pub fn get_stack(&self) -> &Vec<u8> {
-        &self.bytes
+    pub fn get_output(&self) -> &Vec<u8> {
+        &self.output
     }
 
     pub fn get_position(&self) -> &usize {
@@ -35,8 +35,10 @@ impl Machine {
     }
 
     pub fn push(&mut self, byte: &u8) {
-        self.bytes.push(*byte);
+        self.stack.push(*byte);
     }
+
+    pub fn add(&mut self) {}
 
     pub fn read_instructions(&mut self, instructions: &Vec<Instruction>) {
         if instructions.is_empty() {
