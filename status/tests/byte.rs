@@ -85,3 +85,14 @@ fn assign_bit() {
     status.assign(&Flag::Zero, false);
     assert_eq!(status.get(), 0x40);
 }
+
+#[test]
+fn display_byte_with_flags() {
+    let first_status: Status = Status::from_byte(0x41);
+    let second_status: Status = Status::from_byte(0x83);
+    let third_status: Status = Status::from_byte(0xFF);
+
+    assert_eq!(format!("{}", first_status), "nV-bdizC");
+    assert_eq!(format!("{}", second_status), "Nv-bdiZC");
+    assert_eq!(format!("{}", third_status), "NV-BDIZC");
+}
