@@ -43,7 +43,7 @@ impl Machine {
             return;
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let sum = bytes[0] + bytes[1];
+            let sum = bytes[1].wrapping_add(bytes[0]);
 
             self.stack.push(sum);
         }
@@ -54,9 +54,16 @@ impl Machine {
             return;
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let sum = bytes[0] - bytes[1];
+            let sum = bytes[1].wrapping_sub(bytes[0]);
 
             self.stack.push(sum);
+        }
+    }
+
+    pub fn print(&mut self) {
+        match self.stack.pop() {
+            None => return,
+            Some(byte) => self.output.push(byte),
         }
     }
 
@@ -69,9 +76,9 @@ impl Machine {
             for instruction in instructions {
                 match instruction {
                     Instruction::PUSH(byte) => self.push(byte),
-                    Instruction::ADD => break,
-                    Instruction::SUB => break,
-                    Instruction::PRINT => break,
+                    Instruction::ADD => self.add(),
+                    Instruction::SUB => self.sub(),
+                    Instruction::PRINT => self.print(),
                     Instruction::HALT => break,
                 }
 
