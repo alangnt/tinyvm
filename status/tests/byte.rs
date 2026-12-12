@@ -98,7 +98,7 @@ fn update_zn_byte() {
     assert_eq!(status.get(), 0xC1);
 
     // Update zn with a result byte of 0x01
-    // All bytes between 0x01 and Ox79 should remain unchanged
+    // All bytes between 0x01 and 0x7F should clear both Z and N
     status.update_zn(0x01);
     assert_eq!(status.get(), 0x41);
 }
