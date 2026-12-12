@@ -34,8 +34,8 @@ impl Machine {
         &self.position
     }
 
-    fn push(&mut self, byte: &u8) {
-        self.stack.push(*byte);
+    fn push(&mut self, byte: u8) {
+        self.stack.push(byte);
     }
 
     fn add(&mut self) {
@@ -76,7 +76,7 @@ impl Machine {
             let instruction = instructions[self.position];
 
             match instruction {
-                Instruction::PUSH(byte) => self.push(&byte),
+                Instruction::PUSH(byte) => self.push(byte),
                 Instruction::ADD => self.add(),
                 Instruction::SUB => self.sub(),
                 Instruction::PRINT => self.print(),
