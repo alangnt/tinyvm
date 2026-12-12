@@ -34,13 +34,13 @@ impl Machine {
         &self.position
     }
 
-    pub fn push(&mut self, byte: &u8) {
+    fn push(&mut self, byte: &u8) {
         self.stack.push(*byte);
     }
 
-    pub fn add(&mut self) {
+    fn add(&mut self) {
         if self.stack.len() < 2 {
-            return;
+            panic!("cannot ADD on a stack of less than 2 bytes")
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
             let sum = bytes[0].wrapping_add(bytes[1]);
@@ -49,9 +49,9 @@ impl Machine {
         }
     }
 
-    pub fn sub(&mut self) {
+    fn sub(&mut self) {
         if self.stack.len() < 2 {
-            return;
+            panic!("cannot SUB on a stack of less than 2 bytes")
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
             let sum = bytes[0].wrapping_sub(bytes[1]);
@@ -60,9 +60,9 @@ impl Machine {
         }
     }
 
-    pub fn print(&mut self) {
+    fn print(&mut self) {
         match self.stack.pop() {
-            None => return,
+            None => panic!("cannot PRINT on an empty stack"),
             Some(byte) => self.output.push(byte),
         }
     }
