@@ -1,6 +1,6 @@
 use std::fmt;
 
-enum Flag {
+pub enum Flag {
     Negative,
     Overflow,
     Unused,
@@ -10,7 +10,86 @@ enum Flag {
     Zero,
     Carry,
 }
-const FLAGS: [char; 8] = ['N', 'V', '-', 'B', 'D', 'I', 'Z', 'C'];
+impl Flag {
+    fn index(&self) -> u8 {
+        match self {
+            Self::Negative => 7,
+            Self::Overflow => 6,
+            Self::Unused => 5,
+            Self::Break => 4,
+            Self::Decimal => 3,
+            Self::InterruptDisable => 2,
+            Self::Zero => 1,
+            Self::Carry => 0,
+        }
+    }
+
+    fn letter(&self, is_set: bool) -> char {
+        match self {
+            Self::Negative => {
+                if is_set {
+                    'N'
+                } else {
+                    'n'
+                }
+            }
+            Self::Overflow => {
+                if is_set {
+                    'V'
+                } else {
+                    'v'
+                }
+            }
+            Self::Unused => '-',
+            Self::Break => {
+                if is_set {
+                    'B'
+                } else {
+                    'b'
+                }
+            }
+            Self::Decimal => {
+                if is_set {
+                    'D'
+                } else {
+                    'd'
+                }
+            }
+            Self::InterruptDisable => {
+                if is_set {
+                    'I'
+                } else {
+                    'i'
+                }
+            }
+            Self::Zero => {
+                if is_set {
+                    'Z'
+                } else {
+                    'z'
+                }
+            }
+            Self::Carry => {
+                if is_set {
+                    'C'
+                } else {
+                    'c'
+                }
+            }
+        }
+    }
+}
+
+const FLAGS: [Flag; 8] = [
+    Flag::Negative,
+    Flag::Overflow,
+    Flag::Unused,
+    Flag::Break,
+    Flag::Decimal,
+    Flag::InterruptDisable,
+    Flag::Zero,
+    Flag::Carry,
+];
 
 #[derive(Clone, Copy, Default, Debug, Eq, PartialEq)]
 pub struct Status {
@@ -29,42 +108,26 @@ impl Status {
         self.byte
     }
 
-    pub fn is_set(&self, index: u8) -> bool {
-        if index > 7 {
-            panic!("index out of bounds");
-        } else {
-            // Shift all bits to the right and keep 1
-            let bit = (self.byte >> index) & 1;
-            // Checks if bit is set
-            bit != 0
-        }
+    pub fn is_set(&self, flag: &Flag) -> bool {
+        // Shift all bits to the right and keep 1
+        let bit = (self.byte >> flag.index()) & 1;
+        // Checks if bit is set
+        bit != 0
     }
 
-    pub fn set(&mut self, index: u8) {
-        if index > 7 {
-            panic!("index out of bounds");
-        } else {
-            self.byte |= 1u8 << index;
-        }
+    pub fn set(&mut self, flag: &Flag) {
+        self.byte |= 1u8 << flag.index();
     }
 
-    pub fn clear(&mut self, index: u8) {
-        if index > 7 {
-            panic!("index out of bounds");
-        } else {
-            self.byte &= !(1u8 << index);
-        }
+    pub fn clear(&mut self, flag: &Flag) {
+        self.byte &= !(1u8 << flag.index());
     }
 
-    pub fn assign(&mut self, index: u8, value: bool) {
-        if index > 7 {
-            panic!("index out of bounds");
+    pub fn assign(&mut self, flag: &Flag, value: bool) {
+        if value {
+            self.set(flag);
         } else {
-            if value {
-                self.set(index);
-            } else {
-                self.clear(index);
-            }
+            self.clear(flag);
         }
     }
 }
@@ -73,12 +136,8 @@ impl fmt::Display for Status {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let mut byte = String::new();
 
-        for i in (0..=7).rev() {
-            if self.is_set(i) {
-                byte.push('C');
-            } else {
-                byte.push('c');
-            }
+        for flag in FLAGS {
+            byte.push(flag.letter(self.is_set(&flag)));
         }
 
         write!(f, "{}", byte)
