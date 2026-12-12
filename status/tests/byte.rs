@@ -87,6 +87,23 @@ fn assign_bit() {
 }
 
 #[test]
+fn update_zn_byte() {
+    let mut status: Status = Status::from_byte(0x41);
+    // Update zn with a result byte of 0x00
+    status.update_zn(0x00);
+    assert_eq!(status.get(), 0x43);
+
+    // Update zn with a result byte of 0x80
+    status.update_zn(0x80);
+    assert_eq!(status.get(), 0xC1);
+
+    // Update zn with a result byte of 0x01
+    // All bytes between 0x01 and Ox79 should remain unchanged
+    status.update_zn(0x01);
+    assert_eq!(status.get(), 0x41);
+}
+
+#[test]
 fn display_byte_with_flags() {
     let first_status: Status = Status::from_byte(0x41);
     let second_status: Status = Status::from_byte(0x83);

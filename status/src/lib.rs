@@ -131,6 +131,11 @@ impl Status {
             self.clear(flag);
         }
     }
+
+    pub fn update_zn(&mut self, result_byte: u8) {
+        self.assign(Flag::Zero, result_byte == 0x00);
+        self.assign(Flag::Negative, result_byte >= 0x80);
+    }
 }
 
 impl fmt::Display for Status {
