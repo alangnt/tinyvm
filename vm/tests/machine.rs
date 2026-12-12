@@ -225,3 +225,21 @@ fn instructions_after_halt_ignored() {
     assert_eq!(*machine.get_output(), vec![1, 2]);
     assert_eq!(*machine.get_position(), 4);
 }
+
+#[test]
+#[should_panic(expected = "instructions must at least contain HALT")]
+fn panics_on_empty_instructions() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![];
+    machine.read_instructions(&instructions);
+}
+
+#[test]
+#[should_panic(expected = "index out of bounds: the len is 2 but the index is 2")]
+fn panics_on_instructions_with_no_halt() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![Instruction::PUSH(1), Instruction::PUSH(1)];
+    machine.read_instructions(&instructions);
+}

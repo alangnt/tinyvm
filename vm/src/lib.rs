@@ -1,4 +1,4 @@
-#[derive(PartialEq)]
+#[derive(Copy, Clone, PartialEq)]
 pub enum Instruction {
     PUSH(u8),
     ADD,
@@ -69,25 +69,21 @@ impl Machine {
 
     pub fn read_instructions(&mut self, instructions: &Vec<Instruction>) {
         if instructions.is_empty() {
-            return;
+            panic!("instructions must at least contain HALT");
         }
 
         loop {
-            for instruction in instructions {
-                match instruction {
-                    Instruction::PUSH(byte) => self.push(byte),
-                    Instruction::ADD => self.add(),
-                    Instruction::SUB => self.sub(),
-                    Instruction::PRINT => self.print(),
-                    Instruction::HALT => break,
-                }
+            let instruction = instructions[self.position];
 
-                if instruction != &Instruction::HALT {
-                    self.position += 1;
-                }
+            match instruction {
+                Instruction::PUSH(byte) => self.push(&byte),
+                Instruction::ADD => self.add(),
+                Instruction::SUB => self.sub(),
+                Instruction::PRINT => self.print(),
+                Instruction::HALT => break,
             }
 
-            break;
+            self.position += 1;
         }
     }
 }
