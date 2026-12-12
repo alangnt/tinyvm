@@ -1,4 +1,4 @@
-use tinyvm::{Instruction, Machine};
+use tinyvm::{Error, Instruction, Machine};
 
 #[test]
 fn build_machine() {
@@ -21,7 +21,9 @@ fn add_bytes() {
         Instruction::ADD,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 25]);
@@ -40,7 +42,9 @@ fn add_bytes_over_u8() {
         Instruction::ADD,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     // Then we assert that it went back to 0
     assert_eq!(*machine.get_stack(), vec![0]);
@@ -49,22 +53,24 @@ fn add_bytes_over_u8() {
 }
 
 #[test]
-#[should_panic(expected = "cannot ADD on a stack of less than 2 bytes")]
-fn panics_on_add_empty_stack() {
+fn stack_underflow_on_add_empty_stack() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::StackUnderflow));
 }
 
 #[test]
-#[should_panic(expected = "cannot ADD on a stack of less than 2 bytes")]
-fn panics_on_add_one_item_stack() {
+fn stack_underflow_on_add_one_item_stack() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::ADD, Instruction::HALT];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::StackUnderflow));
 }
 
 #[test]
@@ -79,7 +85,9 @@ fn sub_bytes() {
         Instruction::SUB,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 5]);
@@ -98,7 +106,9 @@ fn sub_bytes_over_u8() {
         Instruction::SUB,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     // Then we assert that it went back to 255
     assert_eq!(*machine.get_stack(), vec![255]);
@@ -107,22 +117,24 @@ fn sub_bytes_over_u8() {
 }
 
 #[test]
-#[should_panic(expected = "cannot SUB on a stack of less than 2 bytes")]
-fn panics_on_sub_empty_stack() {
+fn stack_underflow_on_sub_empty_stack() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::StackUnderflow));
 }
 
 #[test]
-#[should_panic(expected = "cannot SUB on a stack of less than 2 bytes")]
-fn panics_on_sub_one_item_stack() {
+fn stack_underflow_on_sub_one_item_stack() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::SUB, Instruction::HALT];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::StackUnderflow));
 }
 
 #[test]
@@ -137,7 +149,9 @@ fn print_byte() {
         Instruction::PRINT,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 10]);
@@ -146,12 +160,13 @@ fn print_byte() {
 }
 
 #[test]
-#[should_panic(expected = "cannot PRINT on an empty stack")]
-fn panics_on_print_empty_stack() {
+fn stack_underflow_on_print_empty_stack() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![Instruction::PRINT, Instruction::HALT];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::StackUnderflow));
 }
 
 #[test]
@@ -162,7 +177,9 @@ fn read_instructions() {
         Instruction::PUSH(10),
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert!(machine.get_output().is_empty());
@@ -182,7 +199,9 @@ fn read_basic_instructions() {
         Instruction::PRINT,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     assert_eq!(*machine.get_stack(), vec![12]);
     assert_eq!(*machine.get_output(), vec![252]);
@@ -199,7 +218,9 @@ fn read_complex_instructions() {
         Instruction::PRINT,
         Instruction::HALT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
@@ -219,7 +240,9 @@ fn instructions_after_halt_ignored() {
         Instruction::HALT,
         Instruction::PRINT,
     ];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
@@ -227,19 +250,21 @@ fn instructions_after_halt_ignored() {
 }
 
 #[test]
-#[should_panic(expected = "instructions must at least contain HALT")]
-fn panics_on_empty_instructions() {
+fn index_out_of_bounds_on_empty_instructions() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::IndexOutOfBounds));
 }
 
 #[test]
-#[should_panic(expected = "index out of bounds: the len is 2 but the index is 2")]
-fn panics_on_instructions_with_no_halt() {
+fn index_out_of_bounds_on_instructions_with_no_halt() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![Instruction::PUSH(1), Instruction::PUSH(1)];
-    machine.run(&instructions);
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(Error::IndexOutOfBounds));
 }
