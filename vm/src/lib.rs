@@ -43,7 +43,7 @@ impl Machine {
             return;
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let sum = bytes[1].wrapping_add(bytes[0]);
+            let sum = bytes[0].wrapping_add(bytes[1]);
 
             self.stack.push(sum);
         }
@@ -54,7 +54,7 @@ impl Machine {
             return;
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let sum = bytes[1].wrapping_sub(bytes[0]);
+            let sum = bytes[0].wrapping_sub(bytes[1]);
 
             self.stack.push(sum);
         }

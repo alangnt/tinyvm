@@ -41,8 +41,8 @@ fn add_bytes_over_u8() {
 
     // Run a few instructions
     let instructions: Vec<Instruction> = vec![
-        Instruction::PUSH(1),
         Instruction::PUSH(255),
+        Instruction::PUSH(1),
         Instruction::HALT,
     ];
     machine.read_instructions(&instructions);
@@ -68,7 +68,7 @@ fn sub_bytes() {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
         Instruction::PUSH(10),
-        Instruction::PUSH(15),
+        Instruction::PUSH(5),
         Instruction::HALT,
     ];
     machine.read_instructions(&instructions);
@@ -86,8 +86,8 @@ fn sub_bytes_over_u8() {
 
     // Run a few instructions
     let instructions: Vec<Instruction> = vec![
-        Instruction::PUSH(1),
         Instruction::PUSH(0),
+        Instruction::PUSH(1),
         Instruction::HALT,
     ];
     machine.read_instructions(&instructions);
