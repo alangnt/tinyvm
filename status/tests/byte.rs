@@ -1,5 +1,4 @@
-use status::Flag;
-use status::Status;
+use status::{Flag, Status};
 
 #[test]
 fn build_empty_constructor_with_byte_0() {

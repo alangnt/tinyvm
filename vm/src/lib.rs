@@ -1,4 +1,4 @@
-enum Instruction {
+pub enum Instruction {
     PUSH(u8),
     ADD,
     SUB,
@@ -32,5 +32,29 @@ impl Machine {
 
     pub fn get_position(&self) -> &usize {
         &self.position
+    }
+
+    pub fn push(&mut self, byte: &u8) {
+        self.bytes.push(*byte);
+    }
+
+    pub fn read_instructions(&mut self, instructions: &Vec<Instruction>) {
+        if instructions.is_empty() {
+            return;
+        }
+
+        loop {
+            for instruction in instructions {
+                match instruction {
+                    Instruction::PUSH(byte) => self.push(byte),
+                    Instruction::ADD => break,
+                    Instruction::SUB => break,
+                    Instruction::PRINT => break,
+                    Instruction::HALT => break,
+                }
+            }
+
+            break;
+        }
     }
 }
