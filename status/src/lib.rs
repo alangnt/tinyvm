@@ -12,7 +12,7 @@ pub enum Flag {
     Carry,
 }
 impl Flag {
-    fn index(&self) -> u8 {
+    pub fn index(&self) -> u8 {
         match self {
             Self::Negative => 7,
             Self::Overflow => 6,
@@ -25,7 +25,7 @@ impl Flag {
         }
     }
 
-    fn letter(&self, is_set: bool) -> char {
+    pub fn letter(&self, is_set: bool) -> char {
         match self {
             Self::Negative => {
                 if is_set {
@@ -81,7 +81,7 @@ impl Flag {
     }
 }
 
-const FLAGS: [Flag; 8] = [
+pub const FLAGS: [Flag; 8] = [
     Flag::Negative,
     Flag::Overflow,
     Flag::Unused,

@@ -90,9 +90,32 @@ fn assign_bit() {
 fn display_byte_with_flags() {
     let first_status: Status = Status::from_byte(0x41);
     let second_status: Status = Status::from_byte(0x83);
-    let third_status: Status = Status::from_byte(0xFF);
+    let third_status: Status = Status::from_byte(0x00);
+    let fourth_status: Status = Status::from_byte(0xFF);
 
     assert_eq!(format!("{}", first_status), "nV-bdizC");
     assert_eq!(format!("{}", second_status), "Nv-bdiZC");
-    assert_eq!(format!("{}", third_status), "NV-BDIZC");
+    assert_eq!(format!("{}", third_status), "nv-bdizc");
+    assert_eq!(format!("{}", fourth_status), "NV-BDIZC");
+}
+
+#[test]
+fn set_each_flag() {
+    let expected_values: [(Flag, u8); 8] = [
+        (Flag::Negative, 0x80),
+        (Flag::Overflow, 0x40),
+        (Flag::Unused, 0x20),
+        (Flag::Break, 0x10),
+        (Flag::Decimal, 0x08),
+        (Flag::InterruptDisable, 0x04),
+        (Flag::Zero, 0x02),
+        (Flag::Carry, 0x01),
+    ];
+
+    for (flag, expected_value) in expected_values {
+        let mut status: Status = Status::from_byte(0x00);
+
+        status.set(flag);
+        assert_eq!(status.get(), expected_value);
+    }
 }
