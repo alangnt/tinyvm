@@ -367,7 +367,7 @@ fn index_out_of_bounds_on_instructions_with_no_halt() {
 }
 
 #[test]
-fn check_flags_after_stack_overflow() {
+fn check_flags_after_add_stack_overflow() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -424,5 +424,66 @@ fn check_flags_after_big_add() {
     assert_eq!(instructions_result, Ok(()));
 
     // After ADD, only N should be set
+    assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+}
+
+#[test]
+fn check_flags_after_sub() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(5),
+        Instruction::PUSH(5),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // Before SUB, Z and C shouldn't be set
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
+
+    let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After SUB, Z and C should be set
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
+}
+
+#[test]
+fn check_flags_after_sub_stack_underflow() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(0),
+        Instruction::PUSH(1),
+        Instruction::SUB,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After SUB, only N should be set
+    assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+}
+
+#[test]
+fn check_flags_after_sub_bigger_stack_underflow() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(3),
+        Instruction::PUSH(5),
+        Instruction::SUB,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
 }
