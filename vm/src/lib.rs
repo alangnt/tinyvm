@@ -4,4 +4,4 @@ mod machine;
 
 pub use error::MachineError;
 pub use instruction::Instruction;
-pub use machine::Machine;
+pub use machine::{Machine, ProgramStatus};

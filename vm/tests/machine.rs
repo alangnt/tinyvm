@@ -1,4 +1,4 @@
-use tinyvm::{Instruction, Machine, MachineError};
+use tinyvm::{Instruction, Machine, MachineError, ProgramStatus};
 
 #[test]
 fn build_machine() {
@@ -22,8 +22,8 @@ fn add_bytes() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 25]);
@@ -43,8 +43,8 @@ fn add_bytes_over_u8() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Then we assert that it went back to 0
     assert_eq!(*machine.get_stack(), vec![0]);
@@ -58,7 +58,7 @@ fn stack_underflow_on_add_empty_stack() {
 
     let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
@@ -69,7 +69,7 @@ fn stack_underflow_on_add_one_item_stack() {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::ADD, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(1)));
 }
 
@@ -86,8 +86,8 @@ fn sub_bytes() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 5]);
@@ -107,8 +107,8 @@ fn sub_bytes_over_u8() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Then we assert that it went back to 255
     assert_eq!(*machine.get_stack(), vec![255]);
@@ -122,7 +122,7 @@ fn stack_underflow_on_sub_empty_stack() {
 
     let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
@@ -133,7 +133,7 @@ fn stack_underflow_on_sub_one_item_stack() {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::SUB, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(1)));
 }
 
@@ -149,8 +149,8 @@ fn pop_bytes() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![1]);
     assert!(machine.get_output().is_empty());
@@ -163,7 +163,7 @@ fn stack_underflow_on_pop_empty_stack() {
 
     let instructions: Vec<Instruction> = vec![Instruction::POP, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
@@ -175,8 +175,8 @@ fn dup_bytes() {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(7), Instruction::DUP, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![7, 7]);
     assert!(machine.get_output().is_empty());
@@ -189,7 +189,7 @@ fn stack_underflow_on_dup_empty_stack() {
 
     let instructions: Vec<Instruction> = vec![Instruction::DUP, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
@@ -205,8 +205,8 @@ fn swap_bytes() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![2, 1]);
     assert!(machine.get_output().is_empty());
@@ -219,7 +219,7 @@ fn stack_underflow_on_swap_empty_stack() {
 
     let instructions: Vec<Instruction> = vec![Instruction::SWAP, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
@@ -230,7 +230,7 @@ fn stack_underflow_on_swap_one_item_stack() {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::SWAP, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(1)));
 }
 
@@ -247,8 +247,8 @@ fn print_byte() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 10]);
@@ -262,7 +262,7 @@ fn stack_underflow_on_print_empty_stack() {
 
     let instructions: Vec<Instruction> = vec![Instruction::PRINT, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
@@ -275,8 +275,8 @@ fn read_instructions() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert!(machine.get_output().is_empty());
@@ -297,8 +297,8 @@ fn read_basic_instructions() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![12]);
     assert_eq!(*machine.get_output(), vec![252]);
@@ -316,8 +316,8 @@ fn read_complex_instructions() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
@@ -338,8 +338,8 @@ fn instructions_after_halt_ignored() {
         Instruction::PRINT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
@@ -352,7 +352,7 @@ fn index_out_of_bounds_on_empty_instructions() {
 
     let instructions: Vec<Instruction> = vec![];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(0)));
 }
 
@@ -362,7 +362,7 @@ fn index_out_of_bounds_on_instructions_with_no_halt() {
 
     let instructions: Vec<Instruction> = vec![Instruction::PUSH(1), Instruction::PUSH(1)];
 
-    let instructions_result = machine.run(&instructions);
+    let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(2)));
 }
 
@@ -376,16 +376,16 @@ fn check_flags_after_add_stack_overflow() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Before ADD, Z and C shouldn't be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
 
     let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After ADD, Z and C should be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
@@ -402,8 +402,8 @@ fn check_flags_after_small_add() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After ADD, status remains unchanged
     assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
@@ -420,8 +420,8 @@ fn check_flags_after_big_add() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After ADD, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
@@ -437,16 +437,16 @@ fn check_flags_after_sub() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // Before SUB, Z and C shouldn't be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
 
     let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After SUB, Z and C should be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
@@ -463,8 +463,8 @@ fn check_flags_after_sub_below_zero() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
@@ -481,8 +481,8 @@ fn check_flags_after_bigger_sub_below_zero() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
@@ -499,8 +499,8 @@ fn check_flags_complex_workflow() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After ADD, only Z should be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZc");
@@ -514,8 +514,8 @@ fn check_flags_complex_workflow() {
         Instruction::HALT,
     ];
 
-    let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Ok(()));
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
 
     // After the instructions, should have the same status
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZc");

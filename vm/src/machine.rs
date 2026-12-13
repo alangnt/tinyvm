@@ -2,12 +2,20 @@ use status::{Flag, Status};
 
 use crate::{Instruction, MachineError};
 
+#[derive(Debug, Eq, PartialEq)]
+pub enum ProgramStatus {
+    Running,
+    Halted,
+}
+
 #[derive(Debug, Default)]
 pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
     position: usize,
     status: Status,
+    has_halted: bool,
+    step_count: usize,
 }
 
 impl Machine {
@@ -29,6 +37,10 @@ impl Machine {
 
     pub fn get_status(&self) -> &Status {
         &self.status
+    }
+
+    pub fn get_step_count(&self) -> &usize {
+        &self.step_count
     }
 
     fn push(&mut self, byte: u8) {
@@ -100,6 +112,22 @@ impl Machine {
         }
     }
 
+    fn jmp(&mut self, position: usize) {
+        self.position = position;
+    }
+
+    fn jz(&mut self, position: usize) {
+        if self.status.is_set(Flag::Negative) {
+            self.position = position;
+        }
+    }
+
+    fn jnz(&mut self, position: usize) {
+        if !self.status.is_set(Flag::Negative) {
+            self.position = position;
+        }
+    }
+
     fn print(&mut self) -> Result<(), MachineError> {
         match self.stack.pop() {
             None => Err(MachineError::StackUnderflow(self.position)),
@@ -110,30 +138,54 @@ impl Machine {
         }
     }
 
-    pub fn run(&mut self, instructions: &[Instruction]) -> Result<(), MachineError> {
+    pub fn step(&mut self, instructions: &[Instruction]) -> Result<ProgramStatus, MachineError> {
+        if self.has_halted {
+            return Ok(ProgramStatus::Halted);
+        }
+
+        let instruction = instructions
+            .get(self.position)
+            .copied()
+            .ok_or(MachineError::IndexOutOfBounds(self.position))?;
+
+        match instruction {
+            Instruction::PUSH(byte) => self.push(byte),
+            Instruction::ADD => self.add()?,
+            Instruction::SUB => self.sub()?,
+            Instruction::POP => self.pop()?,
+            Instruction::DUP => self.dup()?,
+            Instruction::SWAP => self.swap()?,
+            Instruction::JMP(position) => self.jmp(position),
+            Instruction::JZ(position) => self.jz(position),
+            Instruction::JNZ(position) => self.jnz(position),
+            Instruction::PRINT => self.print()?,
+            Instruction::HALT => return Ok(ProgramStatus::Halted),
+        }
+
+        self.position += 1;
+        Ok(ProgramStatus::Running)
+    }
+
+    pub fn run(
+        &mut self,
+        instructions: &[Instruction],
+        limit: usize,
+    ) -> Result<ProgramStatus, MachineError> {
         // Switch as we grow the project
         self.position = 0;
 
         loop {
-            let instruction = instructions
-                .get(self.position)
-                .copied()
-                .ok_or(MachineError::IndexOutOfBounds(self.position))?;
-
-            match instruction {
-                Instruction::PUSH(byte) => self.push(byte),
-                Instruction::ADD => self.add()?,
-                Instruction::SUB => self.sub()?,
-                Instruction::POP => self.pop()?,
-                Instruction::DUP => self.dup()?,
-                Instruction::SWAP => self.swap()?,
-                Instruction::PRINT => self.print()?,
-                Instruction::HALT => break,
+            if self.step_count >= limit {
+                return Err(MachineError::StepLimit(limit));
             }
 
-            self.position += 1;
-        }
+            let instruction_result = self.step(instructions);
 
-        Ok(())
+            self.step_count += 1;
+
+            if !matches!(instruction_result, Ok(ProgramStatus::Running)) {
+                return instruction_result;
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@ use std::{error::Error, fmt};
 pub enum MachineError {
     IndexOutOfBounds(usize),
     StackUnderflow(usize),
+    StepLimit(usize),
 }
 
 impl fmt::Display for MachineError {
@@ -14,6 +15,9 @@ impl fmt::Display for MachineError {
             }
             MachineError::StackUnderflow(position) => {
                 write!(f, "stack underflow at instruction {}", position)
+            }
+            MachineError::StepLimit(limit) => {
+                write!(f, "step limit of {} reached", limit)
             }
         }
     }
