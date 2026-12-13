@@ -487,3 +487,36 @@ fn check_flags_after_sub_bigger_stack_underflow() {
     // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
 }
+
+#[test]
+fn check_flags_complex_workflow() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(0),
+        Instruction::PUSH(0),
+        Instruction::ADD,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After ADD, only Z should be set
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdiZc");
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(9),
+        Instruction::DUP,
+        Instruction::SWAP,
+        Instruction::POP,
+        Instruction::PRINT,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After the instructions, should have the same status
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdiZc");
+}
