@@ -119,12 +119,16 @@ impl Machine {
     fn jz(&mut self, position: usize) {
         if self.status.is_set(Flag::Zero) {
             self.position = position;
+        } else {
+            self.position += 1;
         }
     }
 
     fn jnz(&mut self, position: usize) {
         if !self.status.is_set(Flag::Zero) {
             self.position = position;
+        } else {
+            self.position += 1;
         }
     }
 
@@ -159,10 +163,21 @@ impl Machine {
             Instruction::JZ(position) => self.jz(position),
             Instruction::JNZ(position) => self.jnz(position),
             Instruction::PRINT => self.print()?,
-            Instruction::HALT => return Ok(ProgramStatus::Halted),
+            Instruction::HALT => {
+                self.has_halted = true;
+                self.step_count += 1;
+                return Ok(ProgramStatus::Halted);
+            }
         }
 
-        self.position += 1;
+        if !matches!(
+            instruction,
+            Instruction::JMP(_) | Instruction::JZ(_) | Instruction::JNZ(_)
+        ) {
+            self.position += 1;
+        }
+        self.step_count += 1;
+
         Ok(ProgramStatus::Running)
     }
 
@@ -173,6 +188,8 @@ impl Machine {
     ) -> Result<ProgramStatus, MachineError> {
         // Switch as we grow the project
         self.position = 0;
+        self.step_count = 0;
+        self.has_halted = false;
 
         loop {
             if self.step_count >= limit {
@@ -180,8 +197,6 @@ impl Machine {
             }
 
             let instruction_result = self.step(instructions);
-
-            self.step_count += 1;
 
             if !matches!(instruction_result, Ok(ProgramStatus::Running)) {
                 return instruction_result;

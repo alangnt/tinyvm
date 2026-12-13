@@ -240,7 +240,7 @@ fn jmp_position() {
 
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
-        Instruction::JMP(2),
+        Instruction::JMP(3),
         Instruction::PUSH(2),
         Instruction::PUSH(3),
         Instruction::HALT,
@@ -268,7 +268,7 @@ fn jmp_position_out_of_bounds() {
     ];
 
     let instructions_result = machine.run(&instructions, 1000);
-    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(7)));
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(6)));
 }
 
 #[test]
@@ -280,7 +280,7 @@ fn jz_position() {
         Instruction::PUSH(0),
         Instruction::ADD,
         Instruction::PUSH(1),
-        Instruction::JZ(5),
+        Instruction::JZ(6),
         Instruction::PUSH(2),
         Instruction::PUSH(3),
         Instruction::HALT,
@@ -311,7 +311,7 @@ fn jz_position_out_of_bounds() {
     ];
 
     let instructions_result = machine.run(&instructions, 1000);
-    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(11)));
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(10)));
 }
 
 #[test]
@@ -320,7 +320,7 @@ fn jnz_position() {
 
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
-        Instruction::JNZ(2),
+        Instruction::JNZ(3),
         Instruction::PUSH(2),
         Instruction::PUSH(3),
         Instruction::HALT,
@@ -348,7 +348,7 @@ fn jnz_position_out_of_bounds() {
     ];
 
     let instructions_result = machine.run(&instructions, 1000);
-    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(6)));
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(5)));
 }
 
 #[test]
@@ -636,4 +636,99 @@ fn check_flags_complex_workflow() {
 
     // After the instructions, should have the same status
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZc");
+}
+
+#[test]
+fn countdown_instructions() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(5),
+        Instruction::DUP,
+        Instruction::PRINT,
+        Instruction::PUSH(1),
+        Instruction::SUB,
+        Instruction::JNZ(1),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![0]);
+    assert_eq!(*machine.get_output(), vec![5, 4, 3, 2, 1]);
+    assert_eq!(*machine.get_step_count(), 27);
+}
+
+fn build_multiplication_program(counter: u8, accumulator: u8) -> Vec<Instruction> {
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(counter),
+        Instruction::PUSH(0),
+        Instruction::ADD,
+        Instruction::PUSH(0),
+        Instruction::JZ(12),
+        Instruction::PUSH(accumulator),
+        Instruction::ADD,
+        Instruction::SWAP,
+        Instruction::PUSH(1),
+        Instruction::SUB,
+        Instruction::SWAP,
+        Instruction::JNZ(5),
+        Instruction::PRINT,
+        Instruction::HALT,
+    ];
+
+    instructions
+}
+
+#[test]
+fn first_multiplication_instructions() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = build_multiplication_program(6, 7);
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![0]);
+    assert_eq!(*machine.get_output(), vec![42]);
+}
+
+#[test]
+fn second_multiplication_instructions() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = build_multiplication_program(6, 0);
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![0]);
+    assert_eq!(*machine.get_output(), vec![0]);
+}
+
+#[test]
+fn third_multiplication_instructions() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = build_multiplication_program(10, 25);
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![0]);
+    assert_eq!(*machine.get_output(), vec![250]);
+}
+
+#[test]
+fn fourth_multiplication_instructions() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = build_multiplication_program(0, 6);
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![0]);
+    assert_eq!(*machine.get_output(), vec![0]);
 }
