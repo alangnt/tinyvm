@@ -235,6 +235,123 @@ fn stack_underflow_on_swap_one_item_stack() {
 }
 
 #[test]
+fn jmp_position() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::JMP(2),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![1, 3]);
+    assert!(machine.get_output().is_empty());
+    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_step_count(), 4);
+}
+
+#[test]
+fn jmp_position_out_of_bounds() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::JMP(6),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(7)));
+}
+
+#[test]
+fn jz_position() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(0),
+        Instruction::PUSH(0),
+        Instruction::ADD,
+        Instruction::PUSH(1),
+        Instruction::JZ(5),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![0, 1, 3]);
+    assert!(machine.get_output().is_empty());
+    assert_eq!(*machine.get_position(), 7);
+    assert_eq!(*machine.get_step_count(), 7);
+}
+
+#[test]
+fn jz_position_out_of_bounds() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(0),
+        Instruction::PUSH(0),
+        Instruction::ADD,
+        Instruction::PUSH(1),
+        Instruction::JZ(10),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(11)));
+}
+
+#[test]
+fn jnz_position() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::JNZ(2),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(*machine.get_stack(), vec![1, 3]);
+    assert!(machine.get_output().is_empty());
+    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_step_count(), 4);
+}
+
+#[test]
+fn jnz_position_out_of_bounds() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::JNZ(5),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions, 1000);
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(6)));
+}
+
+#[test]
 fn print_byte() {
     let mut machine = Machine::new();
 

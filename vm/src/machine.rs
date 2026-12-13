@@ -117,13 +117,13 @@ impl Machine {
     }
 
     fn jz(&mut self, position: usize) {
-        if self.status.is_set(Flag::Negative) {
+        if self.status.is_set(Flag::Zero) {
             self.position = position;
         }
     }
 
     fn jnz(&mut self, position: usize) {
-        if !self.status.is_set(Flag::Negative) {
+        if !self.status.is_set(Flag::Zero) {
             self.position = position;
         }
     }
