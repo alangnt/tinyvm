@@ -70,7 +70,7 @@ impl Machine {
     }
 
     fn pop(&mut self) -> Result<(), MachineError> {
-        if self.stack.len() < 1 {
+        if self.stack.is_empty() {
             Err(MachineError::StackUnderflow(self.position))
         } else {
             self.stack.pop();

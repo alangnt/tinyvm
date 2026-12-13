@@ -138,6 +138,103 @@ fn stack_underflow_on_sub_one_item_stack() {
 }
 
 #[test]
+fn pop_bytes() {
+    let mut machine = Machine::new();
+
+    // Run a few instructions
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::PUSH(2),
+        Instruction::POP,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    assert_eq!(*machine.get_stack(), vec![1]);
+    assert!(machine.get_output().is_empty());
+    assert_eq!(*machine.get_position(), 3);
+}
+
+#[test]
+fn stack_underflow_on_pop_empty_stack() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![Instruction::POP, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
+}
+
+#[test]
+fn dup_bytes() {
+    let mut machine = Machine::new();
+
+    // Run a few instructions
+    let instructions: Vec<Instruction> =
+        vec![Instruction::PUSH(7), Instruction::DUP, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    assert_eq!(*machine.get_stack(), vec![7, 7]);
+    assert!(machine.get_output().is_empty());
+    assert_eq!(*machine.get_position(), 2);
+}
+
+#[test]
+fn stack_underflow_on_dup_empty_stack() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![Instruction::DUP, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
+}
+
+#[test]
+fn swap_bytes() {
+    let mut machine = Machine::new();
+
+    // Run a few instructions
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::PUSH(2),
+        Instruction::SWAP,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    assert_eq!(*machine.get_stack(), vec![2, 1]);
+    assert!(machine.get_output().is_empty());
+    assert_eq!(*machine.get_position(), 3);
+}
+
+#[test]
+fn stack_underflow_on_swap_empty_stack() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![Instruction::SWAP, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
+}
+
+#[test]
+fn stack_underflow_on_swap_one_item_stack() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> =
+        vec![Instruction::PUSH(1), Instruction::SWAP, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(1)));
+}
+
+#[test]
 fn print_byte() {
     let mut machine = Machine::new();
 
