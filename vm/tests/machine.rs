@@ -453,7 +453,7 @@ fn check_flags_after_sub() {
 }
 
 #[test]
-fn check_flags_after_sub_stack_underflow() {
+fn check_flags_after_sub_below_zero() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -471,7 +471,7 @@ fn check_flags_after_sub_stack_underflow() {
 }
 
 #[test]
-fn check_flags_after_sub_bigger_stack_underflow() {
+fn check_flags_after_bigger_sub_below_zero() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![

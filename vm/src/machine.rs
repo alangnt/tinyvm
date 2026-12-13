@@ -15,7 +15,7 @@ impl Machine {
         Self::default()
     }
 
-    pub fn get_stack(&self) -> &Vec<u8> {
+    pub fn get_stack(&self) -> &[u8] {
         &self.stack
     }
 
