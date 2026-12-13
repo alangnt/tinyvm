@@ -2,14 +2,16 @@ use std::{error::Error, fmt};
 
 #[derive(Debug, PartialEq)]
 pub enum MachineError {
-    IndexOutOfBounds,
+    IndexOutOfBounds(usize),
     StackUnderflow(usize),
 }
 
 impl fmt::Display for MachineError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match &self {
-            MachineError::IndexOutOfBounds => write!(f, "out of bounds"),
+            MachineError::IndexOutOfBounds(position) => {
+                write!(f, "out of bounds at instruction {}", position)
+            }
             MachineError::StackUnderflow(position) => {
                 write!(f, "stack underflow at instruction {}", position)
             }
@@ -28,7 +30,7 @@ pub enum Instruction {
     HALT,
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
@@ -97,7 +99,7 @@ impl Machine {
             let instruction = instructions
                 .get(self.position)
                 .copied()
-                .ok_or(MachineError::IndexOutOfBounds)?;
+                .ok_or(MachineError::IndexOutOfBounds(self.position))?;
 
             match instruction {
                 Instruction::PUSH(byte) => self.push(byte),
