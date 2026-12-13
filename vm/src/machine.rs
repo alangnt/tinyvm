@@ -1,4 +1,4 @@
-use status::{FLAGS, Flag, Status};
+use status::{Flag, Status};
 
 use crate::{Instruction, MachineError};
 
