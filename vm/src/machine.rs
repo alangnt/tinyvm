@@ -2,6 +2,9 @@ use status::{Flag, Status};
 
 use crate::{Instruction, MachineError};
 
+const MEMORY_SIZE: u16 = 65_535;
+const PROGRAM_START: u16 = 0x0600;
+
 #[derive(Debug, Eq, PartialEq)]
 pub enum ProgramStatus {
     Running,
@@ -12,10 +15,11 @@ pub enum ProgramStatus {
 pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
-    position: usize,
+    pc: usize,
     status: Status,
     has_halted: bool,
     step_count: usize,
+    memory: u16,
 }
 
 impl Machine {
@@ -31,8 +35,8 @@ impl Machine {
         &self.output
     }
 
-    pub fn get_position(&self) -> &usize {
-        &self.position
+    pub fn get_pc(&self) -> &usize {
+        &self.pc
     }
 
     pub fn get_status(&self) -> &Status {
@@ -49,7 +53,7 @@ impl Machine {
 
     fn add(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
-            Err(MachineError::StackUnderflow(self.position))
+            Err(MachineError::StackUnderflow(self.pc))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
             let (sum, is_overflowing) = bytes[0].overflowing_add(bytes[1]);
@@ -66,7 +70,7 @@ impl Machine {
 
     fn sub(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
-            Err(MachineError::StackUnderflow(self.position))
+            Err(MachineError::StackUnderflow(self.pc))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
             let (sum, is_underflowing) = bytes[0].overflowing_sub(bytes[1]);
@@ -83,7 +87,7 @@ impl Machine {
 
     fn pop(&mut self) -> Result<(), MachineError> {
         if self.stack.is_empty() {
-            Err(MachineError::StackUnderflow(self.position))
+            Err(MachineError::StackUnderflow(self.pc))
         } else {
             self.stack.pop();
             Ok(())
@@ -92,7 +96,7 @@ impl Machine {
 
     fn dup(&mut self) -> Result<(), MachineError> {
         match self.stack.last().cloned() {
-            None => Err(MachineError::StackUnderflow(self.position)),
+            None => Err(MachineError::StackUnderflow(self.pc)),
             Some(byte) => {
                 self.stack.push(byte);
                 Ok(())
@@ -102,7 +106,7 @@ impl Machine {
 
     fn swap(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
-            Err(MachineError::StackUnderflow(self.position))
+            Err(MachineError::StackUnderflow(self.pc))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
 
@@ -112,29 +116,29 @@ impl Machine {
         }
     }
 
-    fn jmp(&mut self, position: usize) {
-        self.position = position;
+    fn jmp(&mut self, pc: usize) {
+        self.pc = pc;
     }
 
-    fn jz(&mut self, position: usize) {
+    fn jz(&mut self, pc: usize) {
         if self.status.is_set(Flag::Zero) {
-            self.position = position;
+            self.pc = pc;
         } else {
-            self.position += 1;
+            self.pc += 1;
         }
     }
 
-    fn jnz(&mut self, position: usize) {
+    fn jnz(&mut self, pc: usize) {
         if !self.status.is_set(Flag::Zero) {
-            self.position = position;
+            self.pc = pc;
         } else {
-            self.position += 1;
+            self.pc += 1;
         }
     }
 
     fn print(&mut self) -> Result<(), MachineError> {
         match self.stack.pop() {
-            None => Err(MachineError::StackUnderflow(self.position)),
+            None => Err(MachineError::StackUnderflow(self.pc)),
             Some(byte) => {
                 self.output.push(byte);
                 Ok(())
@@ -148,9 +152,9 @@ impl Machine {
         }
 
         let instruction = instructions
-            .get(self.position)
+            .get(self.pc)
             .copied()
-            .ok_or(MachineError::IndexOutOfBounds(self.position))?;
+            .ok_or(MachineError::IndexOutOfBounds(self.pc))?;
 
         match instruction {
             Instruction::PUSH(byte) => self.push(byte),
@@ -159,9 +163,9 @@ impl Machine {
             Instruction::POP => self.pop()?,
             Instruction::DUP => self.dup()?,
             Instruction::SWAP => self.swap()?,
-            Instruction::JMP(position) => self.jmp(position),
-            Instruction::JZ(position) => self.jz(position),
-            Instruction::JNZ(position) => self.jnz(position),
+            Instruction::JMP(pc) => self.jmp(pc),
+            Instruction::JZ(pc) => self.jz(pc),
+            Instruction::JNZ(pc) => self.jnz(pc),
             Instruction::PRINT => self.print()?,
             Instruction::HALT => {
                 self.has_halted = true;
@@ -174,7 +178,7 @@ impl Machine {
             instruction,
             Instruction::JMP(_) | Instruction::JZ(_) | Instruction::JNZ(_)
         ) {
-            self.position += 1;
+            self.pc += 1;
         }
         self.step_count += 1;
 
@@ -187,7 +191,7 @@ impl Machine {
         limit: usize,
     ) -> Result<ProgramStatus, MachineError> {
         // Switch as we grow the project
-        self.position = 0;
+        self.pc = 0;
         self.step_count = 0;
         self.has_halted = false;
 

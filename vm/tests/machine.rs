@@ -6,7 +6,7 @@ fn build_machine() {
 
     assert!(machine.get_stack().is_empty());
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 0);
+    assert_eq!(*machine.get_pc(), 0);
 }
 
 #[test]
@@ -28,7 +28,7 @@ fn add_bytes() {
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 25]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn add_bytes_over_u8() {
     // Then we assert that it went back to 0
     assert_eq!(*machine.get_stack(), vec![0]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 3);
+    assert_eq!(*machine.get_pc(), 3);
 }
 
 #[test]
@@ -92,7 +92,7 @@ fn sub_bytes() {
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 5]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
 }
 
 #[test]
@@ -113,7 +113,7 @@ fn sub_bytes_over_u8() {
     // Then we assert that it went back to 255
     assert_eq!(*machine.get_stack(), vec![255]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 3);
+    assert_eq!(*machine.get_pc(), 3);
 }
 
 #[test]
@@ -154,7 +154,7 @@ fn pop_bytes() {
 
     assert_eq!(*machine.get_stack(), vec![1]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 3);
+    assert_eq!(*machine.get_pc(), 3);
 }
 
 #[test]
@@ -180,7 +180,7 @@ fn dup_bytes() {
 
     assert_eq!(*machine.get_stack(), vec![7, 7]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 2);
+    assert_eq!(*machine.get_pc(), 2);
 }
 
 #[test]
@@ -210,7 +210,7 @@ fn swap_bytes() {
 
     assert_eq!(*machine.get_stack(), vec![2, 1]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 3);
+    assert_eq!(*machine.get_pc(), 3);
 }
 
 #[test]
@@ -235,7 +235,7 @@ fn stack_underflow_on_swap_one_item_stack() {
 }
 
 #[test]
-fn jmp_position() {
+fn jmp_pc() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -251,12 +251,12 @@ fn jmp_position() {
 
     assert_eq!(*machine.get_stack(), vec![1, 3]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
     assert_eq!(*machine.get_step_count(), 4);
 }
 
 #[test]
-fn jmp_position_out_of_bounds() {
+fn jmp_pc_out_of_bounds() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -272,7 +272,7 @@ fn jmp_position_out_of_bounds() {
 }
 
 #[test]
-fn jz_position() {
+fn jz_pc() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -291,12 +291,12 @@ fn jz_position() {
 
     assert_eq!(*machine.get_stack(), vec![0, 1, 3]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 7);
+    assert_eq!(*machine.get_pc(), 7);
     assert_eq!(*machine.get_step_count(), 7);
 }
 
 #[test]
-fn jz_position_out_of_bounds() {
+fn jz_pc_out_of_bounds() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -315,7 +315,7 @@ fn jz_position_out_of_bounds() {
 }
 
 #[test]
-fn jnz_position() {
+fn jnz_pc() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -331,12 +331,12 @@ fn jnz_position() {
 
     assert_eq!(*machine.get_stack(), vec![1, 3]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
     assert_eq!(*machine.get_step_count(), 4);
 }
 
 #[test]
-fn jnz_position_out_of_bounds() {
+fn jnz_pc_out_of_bounds() {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -370,7 +370,7 @@ fn print_byte() {
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert_eq!(*machine.get_output(), vec![5]);
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
 }
 
 #[test]
@@ -397,7 +397,7 @@ fn read_instructions() {
 
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_position(), 2);
+    assert_eq!(*machine.get_pc(), 2);
 }
 
 #[test]
@@ -419,7 +419,7 @@ fn read_basic_instructions() {
 
     assert_eq!(*machine.get_stack(), vec![12]);
     assert_eq!(*machine.get_output(), vec![252]);
-    assert_eq!(*machine.get_position(), 7);
+    assert_eq!(*machine.get_pc(), 7);
 }
 
 #[test]
@@ -438,7 +438,7 @@ fn read_complex_instructions() {
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
 }
 
 #[test]
@@ -460,7 +460,7 @@ fn instructions_after_halt_ignored() {
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
-    assert_eq!(*machine.get_position(), 4);
+    assert_eq!(*machine.get_pc(), 4);
 }
 
 #[test]
