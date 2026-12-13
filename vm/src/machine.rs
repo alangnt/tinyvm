@@ -111,6 +111,9 @@ impl Machine {
     }
 
     pub fn run(&mut self, instructions: &[Instruction]) -> Result<(), MachineError> {
+        // Switch as we grow the project
+        self.position = 0;
+
         loop {
             let instruction = instructions
                 .get(self.position)

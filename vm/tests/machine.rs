@@ -365,3 +365,64 @@ fn index_out_of_bounds_on_instructions_with_no_halt() {
     let instructions_result = machine.run(&instructions);
     assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds(2)));
 }
+
+#[test]
+fn check_flags_after_stack_overflow() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(255),
+        Instruction::PUSH(1),
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // Before ADD, Z and C shouldn't be set
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
+
+    let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After ADD, Z and C should be set
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
+}
+
+#[test]
+fn check_flags_after_small_add() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::ADD,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After ADD, status remains unchanged
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
+}
+
+#[test]
+fn check_flags_after_big_add() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(100),
+        Instruction::PUSH(100),
+        Instruction::ADD,
+        Instruction::HALT,
+    ];
+
+    let instructions_result = machine.run(&instructions);
+    assert_eq!(instructions_result, Ok(()));
+
+    // After ADD, only N should be set
+    assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+}
