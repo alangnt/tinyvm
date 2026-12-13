@@ -1,4 +1,4 @@
-use tinyvm::{Error, Instruction, Machine};
+use tinyvm::{Instruction, Machine, MachineError};
 
 #[test]
 fn build_machine() {
@@ -59,7 +59,7 @@ fn stack_underflow_on_add_empty_stack() {
     let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::StackUnderflow));
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn stack_underflow_on_add_one_item_stack() {
         vec![Instruction::PUSH(1), Instruction::ADD, Instruction::HALT];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::StackUnderflow));
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(1)));
 }
 
 #[test]
@@ -123,7 +123,7 @@ fn stack_underflow_on_sub_empty_stack() {
     let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::StackUnderflow));
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
 #[test]
@@ -134,7 +134,7 @@ fn stack_underflow_on_sub_one_item_stack() {
         vec![Instruction::PUSH(1), Instruction::SUB, Instruction::HALT];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::StackUnderflow));
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(1)));
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn stack_underflow_on_print_empty_stack() {
     let instructions: Vec<Instruction> = vec![Instruction::PRINT, Instruction::HALT];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::StackUnderflow));
+    assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
 }
 
 #[test]
@@ -256,7 +256,7 @@ fn index_out_of_bounds_on_empty_instructions() {
     let instructions: Vec<Instruction> = vec![];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::IndexOutOfBounds));
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds));
 }
 
 #[test]
@@ -266,5 +266,5 @@ fn index_out_of_bounds_on_instructions_with_no_halt() {
     let instructions: Vec<Instruction> = vec![Instruction::PUSH(1), Instruction::PUSH(1)];
 
     let instructions_result = machine.run(&instructions);
-    assert_eq!(instructions_result, Err(Error::IndexOutOfBounds));
+    assert_eq!(instructions_result, Err(MachineError::IndexOutOfBounds));
 }

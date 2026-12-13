@@ -1,8 +1,23 @@
+use std::{error::Error, fmt};
+
 #[derive(Debug, PartialEq)]
-pub enum Error {
-    StackUnderflow,
+pub enum MachineError {
     IndexOutOfBounds,
+    StackUnderflow(usize),
 }
+
+impl fmt::Display for MachineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match &self {
+            MachineError::IndexOutOfBounds => write!(f, "out of bounds"),
+            MachineError::StackUnderflow(position) => {
+                write!(f, "stack underflow at instruction {}", position)
+            }
+        }
+    }
+}
+
+impl Error for MachineError {}
 
 #[derive(Copy, Clone, PartialEq)]
 pub enum Instruction {
@@ -41,9 +56,9 @@ impl Machine {
         self.stack.push(byte);
     }
 
-    fn add(&mut self) -> Result<(), Error> {
+    fn add(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
-            Err(Error::StackUnderflow)
+            Err(MachineError::StackUnderflow(self.position))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
             let sum = bytes[0].wrapping_add(bytes[1]);
@@ -54,9 +69,9 @@ impl Machine {
         }
     }
 
-    fn sub(&mut self) -> Result<(), Error> {
+    fn sub(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
-            Err(Error::StackUnderflow)
+            Err(MachineError::StackUnderflow(self.position))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
             let sum = bytes[0].wrapping_sub(bytes[1]);
@@ -67,9 +82,9 @@ impl Machine {
         }
     }
 
-    fn print(&mut self) -> Result<(), Error> {
+    fn print(&mut self) -> Result<(), MachineError> {
         match self.stack.pop() {
-            None => Err(Error::StackUnderflow),
+            None => Err(MachineError::StackUnderflow(self.position)),
             Some(byte) => {
                 self.output.push(byte);
                 Ok(())
@@ -77,12 +92,12 @@ impl Machine {
         }
     }
 
-    pub fn run(&mut self, instructions: &[Instruction]) -> Result<(), Error> {
+    pub fn run(&mut self, instructions: &[Instruction]) -> Result<(), MachineError> {
         loop {
             let instruction = instructions
                 .get(self.position)
                 .copied()
-                .ok_or(Error::IndexOutOfBounds)?;
+                .ok_or(MachineError::IndexOutOfBounds)?;
 
             match instruction {
                 Instruction::PUSH(byte) => self.push(byte),
