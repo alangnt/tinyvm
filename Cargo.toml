@@ -5,6 +5,7 @@ members = ["status","vm"]
 [workspace.lints.rust]
 unsafe_code = "forbid"
 unstable_features = "forbid"
+missing_debug_implementations = "warn"
 
 [workspace.lints.clippy]
 todo = "forbid"
