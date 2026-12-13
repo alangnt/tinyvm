@@ -1,3 +1,5 @@
+use status::{FLAGS, Flag, Status};
+
 use crate::{Instruction, MachineError};
 
 #[derive(Debug, Default)]
@@ -5,6 +7,7 @@ pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
     position: usize,
+    status: Status,
 }
 
 impl Machine {
@@ -24,6 +27,10 @@ impl Machine {
         &self.position
     }
 
+    pub fn get_status(&self) -> &Status {
+        &self.status
+    }
+
     fn push(&mut self, byte: u8) {
         self.stack.push(byte);
     }
@@ -33,9 +40,13 @@ impl Machine {
             Err(MachineError::StackUnderflow(self.position))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let sum = bytes[0].wrapping_add(bytes[1]);
+            let (sum, is_overflowing) = bytes[0].overflowing_add(bytes[1]);
 
             self.stack.push(sum);
+
+            // After a successful ADD
+            self.status.update_zn(sum);
+            self.status.assign(Flag::Carry, is_overflowing);
 
             Ok(())
         }
@@ -46,9 +57,13 @@ impl Machine {
             Err(MachineError::StackUnderflow(self.position))
         } else {
             let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let sum = bytes[0].wrapping_sub(bytes[1]);
+            let (sum, is_underflowing) = bytes[0].overflowing_sub(bytes[1]);
 
             self.stack.push(sum);
+
+            // After a successful SUB
+            self.status.update_zn(sum);
+            self.status.assign(Flag::Carry, !is_underflowing);
 
             Ok(())
         }
