@@ -55,6 +55,17 @@ impl Machine {
         &self.step_count
     }
 
+    fn read_byte(&self, address: u16) -> u8 {
+        self.memory[usize::from(address)]
+    }
+
+    fn read_address(&self, address: u16) -> u16 {
+        u16::from_le_bytes([
+            self.read_byte(address),
+            self.read_byte(address.wrapping_add(1)),
+        ])
+    }
+
     fn push(&mut self, byte: u8) {
         self.stack.push(byte);
     }
