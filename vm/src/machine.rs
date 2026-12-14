@@ -51,11 +51,19 @@ impl Machine {
         &self.status
     }
 
+    pub fn get_has_halted(&self) -> bool {
+        self.has_halted
+    }
+
     pub fn get_step_count(&self) -> &usize {
         &self.step_count
     }
 
-    fn read_byte(&self, address: u16) -> u8 {
+    pub fn get_memory(&self) -> &Vec<u8> {
+        &self.memory
+    }
+
+    pub fn read_byte(&self, address: u16) -> u8 {
         self.memory[usize::from(address)]
     }
 

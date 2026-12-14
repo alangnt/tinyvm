@@ -1,4 +1,4 @@
-use tinyvm::{Instruction, Machine, MachineError, ProgramStatus};
+use tinyvm::{Instruction, MEMORY_SIZE, Machine, MachineError, ProgramStatus};
 
 #[test]
 fn build_machine() {
@@ -7,6 +7,10 @@ fn build_machine() {
     assert!(machine.get_stack().is_empty());
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0);
+    assert_eq!(machine.get_status().get(), 0);
+    assert_eq!(machine.get_has_halted(), false);
+    assert_eq!(*machine.get_step_count(), 0);
+    assert_eq!(*machine.get_memory(), [0; MEMORY_SIZE]);
 }
 
 #[test]
@@ -60,6 +64,14 @@ fn stack_underflow_on_add_empty_stack() {
 
     let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
+}
+
+#[test]
+fn read_byte() {
+    let machine = Machine::new();
+
+    let byte = machine.read_byte(0x6000);
+    assert_eq!(byte, 0);
 }
 
 #[test]
