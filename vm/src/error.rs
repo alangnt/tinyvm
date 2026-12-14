@@ -2,8 +2,8 @@ use std::{error::Error, fmt};
 
 #[derive(Debug, PartialEq)]
 pub enum MachineError {
-    IndexOutOfBounds(usize),
-    StackUnderflow(usize),
+    IndexOutOfBounds(u16),
+    StackUnderflow(u16),
     StepLimit(usize),
 }
 

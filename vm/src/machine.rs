@@ -15,7 +15,7 @@ pub enum ProgramStatus {
 pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
-    pc: usize,
+    pc: u16,
     status: Status,
     has_halted: bool,
     step_count: usize,
@@ -43,7 +43,7 @@ impl Machine {
         &self.output
     }
 
-    pub fn get_pc(&self) -> &usize {
+    pub fn get_pc(&self) -> &u16 {
         &self.pc
     }
 
@@ -124,11 +124,11 @@ impl Machine {
         }
     }
 
-    fn jmp(&mut self, pc: usize) {
+    fn jmp(&mut self, pc: u16) {
         self.pc = pc;
     }
 
-    fn jz(&mut self, pc: usize) {
+    fn jz(&mut self, pc: u16) {
         if self.status.is_set(Flag::Zero) {
             self.pc = pc;
         } else {
@@ -136,7 +136,7 @@ impl Machine {
         }
     }
 
-    fn jnz(&mut self, pc: usize) {
+    fn jnz(&mut self, pc: u16) {
         if !self.status.is_set(Flag::Zero) {
             self.pc = pc;
         } else {
@@ -160,7 +160,7 @@ impl Machine {
         }
 
         let instruction = instructions
-            .get(self.pc)
+            .get(usize::from(self.pc))
             .copied()
             .ok_or(MachineError::IndexOutOfBounds(self.pc))?;
 
