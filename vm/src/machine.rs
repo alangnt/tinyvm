@@ -235,3 +235,9 @@ impl Machine {
         }
     }
 }
+
+impl Default for Machine {
+    fn default() -> Self {
+        Self::new()
+    }
+}

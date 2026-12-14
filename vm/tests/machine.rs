@@ -8,7 +8,7 @@ fn build_machine() {
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0);
     assert_eq!(machine.get_status().get(), 0);
-    assert_eq!(machine.get_has_halted(), false);
+    assert!(!machine.get_has_halted());
     assert_eq!(*machine.get_step_count(), 0);
     assert_eq!(*machine.get_memory(), [0; MEMORY_SIZE]);
 }
