@@ -23,8 +23,22 @@ impl Opcode {
             .map(|info| info.opcode)
     }
 
-    pub fn info(&self) -> &Self {
-        self
+    pub fn info(&self) -> &OpcodeInfo {
+        match self {
+            Opcode::HALT => &OPCODE_TABLE[0],
+            Opcode::PUSH => &OPCODE_TABLE[1],
+            Opcode::POP => &OPCODE_TABLE[2],
+            Opcode::DUP => &OPCODE_TABLE[3],
+            Opcode::SWAP => &OPCODE_TABLE[4],
+            Opcode::ADD => &OPCODE_TABLE[5],
+            Opcode::SUB => &OPCODE_TABLE[6],
+            Opcode::LOAD => &OPCODE_TABLE[7],
+            Opcode::STORE => &OPCODE_TABLE[8],
+            Opcode::JMP => &OPCODE_TABLE[9],
+            Opcode::JZ => &OPCODE_TABLE[10],
+            Opcode::JNZ => &OPCODE_TABLE[11],
+            Opcode::PRINT => &OPCODE_TABLE[12],
+        }
     }
 }
 
