@@ -26,10 +26,10 @@ impl Opcode {
 
 #[derive(Debug)]
 pub struct OpcodeInfo {
-    opcode: Opcode,
-    byte: u8,
-    mnemonic: &'static str,
-    length: u8,
+    pub opcode: Opcode,
+    pub byte: u8,
+    pub mnemonic: &'static str,
+    pub length: u8,
 }
 
 impl OpcodeInfo {

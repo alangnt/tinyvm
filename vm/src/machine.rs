@@ -2,8 +2,8 @@ use status::{Flag, Status};
 
 use crate::{Instruction, MachineError};
 
-const MEMORY_SIZE: u16 = 65_535;
-const PROGRAM_START: u16 = 0x0600;
+pub const MEMORY_SIZE: usize = 65_536;
+pub const PROGRAM_START: u16 = 0x0600;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum ProgramStatus {
@@ -11,7 +11,7 @@ pub enum ProgramStatus {
     Halted,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
@@ -19,12 +19,20 @@ pub struct Machine {
     status: Status,
     has_halted: bool,
     step_count: usize,
-    memory: u16,
+    memory: Vec<u8>,
 }
 
 impl Machine {
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            stack: vec![],
+            output: vec![],
+            pc: 0,
+            status: Status::new(),
+            has_halted: false,
+            step_count: 0,
+            memory: vec![0u8; MEMORY_SIZE],
+        }
     }
 
     pub fn get_stack(&self) -> &[u8] {
