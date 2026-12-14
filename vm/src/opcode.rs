@@ -22,6 +22,10 @@ impl Opcode {
             .find(|info| info.byte == byte)
             .map(|info| info.opcode)
     }
+
+    pub fn info(&self) -> &Self {
+        self
+    }
 }
 
 #[derive(Debug)]
