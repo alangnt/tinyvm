@@ -43,8 +43,8 @@ impl Machine {
         &self.output
     }
 
-    pub fn get_pc(&self) -> &u16 {
-        &self.pc
+    pub fn get_pc(&self) -> u16 {
+        self.pc
     }
 
     pub fn get_status(&self) -> &Status {
@@ -55,8 +55,8 @@ impl Machine {
         self.has_halted
     }
 
-    pub fn get_step_count(&self) -> &usize {
-        &self.step_count
+    pub fn get_step_count(&self) -> usize {
+        self.step_count
     }
 
     pub fn get_memory(&self) -> &Vec<u8> {

@@ -33,10 +33,10 @@ fn build_machine() {
 
     assert!(machine.get_stack().is_empty());
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0);
+    assert_eq!(machine.get_pc(), 0);
     assert_eq!(machine.get_status().get(), 0);
     assert!(!machine.get_has_halted());
-    assert_eq!(*machine.get_step_count(), 0);
+    assert_eq!(machine.get_step_count(), 0);
     assert_eq!(*machine.get_memory(), [0; MEMORY_SIZE]);
 }
 
@@ -66,7 +66,7 @@ fn add_bytes() -> Result<(), EncodeError> {
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 25]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0607);
+    assert_eq!(machine.get_pc(), 0x0607);
 
     Ok(())
 }
@@ -88,7 +88,7 @@ fn add_bytes_over_u8() -> Result<(), EncodeError> {
     // Then we assert that it went back to 0
     assert_eq!(*machine.get_stack(), vec![0]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0605);
+    assert_eq!(machine.get_pc(), 0x0605);
 
     Ok(())
 }
@@ -132,7 +132,7 @@ fn sub_bytes() -> Result<(), EncodeError> {
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 5]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0607);
+    assert_eq!(machine.get_pc(), 0x0607);
 
     Ok(())
 }
@@ -154,7 +154,7 @@ fn sub_bytes_over_u8() -> Result<(), EncodeError> {
     // Then we assert that it went back to 255
     assert_eq!(*machine.get_stack(), vec![255]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0605);
+    assert_eq!(machine.get_pc(), 0x0605);
 
     Ok(())
 }
@@ -196,7 +196,7 @@ fn pop_bytes() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![1]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0605);
+    assert_eq!(machine.get_pc(), 0x0605);
 
     Ok(())
 }
@@ -223,7 +223,7 @@ fn dup_bytes() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![7, 7]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0603);
+    assert_eq!(machine.get_pc(), 0x0603);
 
     Ok(())
 }
@@ -254,7 +254,7 @@ fn swap_bytes() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![2, 1]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0605);
+    assert_eq!(machine.get_pc(), 0x0605);
 
     Ok(())
 }
@@ -298,8 +298,8 @@ fn jmp_pc() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![1, 3]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0609);
-    assert_eq!(*machine.get_step_count(), 4);
+    assert_eq!(machine.get_pc(), 0x0609);
+    assert_eq!(machine.get_step_count(), 4);
 
     Ok(())
 }
@@ -322,8 +322,8 @@ fn jz_pc() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![0, 1, 3]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x060E);
-    assert_eq!(*machine.get_step_count(), 7);
+    assert_eq!(machine.get_pc(), 0x060E);
+    assert_eq!(machine.get_step_count(), 7);
 
     Ok(())
 }
@@ -343,8 +343,8 @@ fn jnz_pc() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![1, 3]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0609);
-    assert_eq!(*machine.get_step_count(), 4);
+    assert_eq!(machine.get_pc(), 0x0609);
+    assert_eq!(machine.get_step_count(), 4);
 
     Ok(())
 }
@@ -366,7 +366,7 @@ fn print_byte() -> Result<(), EncodeError> {
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert_eq!(*machine.get_output(), vec![5]);
-    assert_eq!(*machine.get_pc(), 0x0607);
+    assert_eq!(machine.get_pc(), 0x0607);
 
     Ok(())
 }
@@ -394,7 +394,7 @@ fn read_instructions() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert!(machine.get_output().is_empty());
-    assert_eq!(*machine.get_pc(), 0x0604);
+    assert_eq!(machine.get_pc(), 0x0604);
 
     Ok(())
 }
@@ -417,7 +417,7 @@ fn read_basic_instructions() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![12]);
     assert_eq!(*machine.get_output(), vec![252]);
-    assert_eq!(*machine.get_pc(), 0x060B);
+    assert_eq!(machine.get_pc(), 0x060B);
 
     Ok(())
 }
@@ -437,7 +437,7 @@ fn read_complex_instructions() -> Result<(), EncodeError> {
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
-    assert_eq!(*machine.get_pc(), 0x0606);
+    assert_eq!(machine.get_pc(), 0x0606);
 
     Ok(())
 }
@@ -460,7 +460,7 @@ fn instructions_after_halt_ignored() -> Result<(), EncodeError> {
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
-    assert_eq!(*machine.get_pc(), 0x0606);
+    assert_eq!(machine.get_pc(), 0x0606);
 
     Ok(())
 }
@@ -646,8 +646,8 @@ fn countdown_instructions() -> Result<(), EncodeError> {
 
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![5, 4, 3, 2, 1]);
-    assert_eq!(*machine.get_step_count(), 27);
-    assert_eq!(*machine.get_pc(), 0x060A);
+    assert_eq!(machine.get_step_count(), 27);
+    assert_eq!(machine.get_pc(), 0x060A);
 
     Ok(())
 }
@@ -771,8 +771,8 @@ fn jump_into_untouched_memory() {
     let result = machine.run(1000);
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
-    assert_eq!(*machine.get_pc(), 0x0700);
-    assert_eq!(*machine.get_step_count(), 2);
+    assert_eq!(machine.get_pc(), 0x0700);
+    assert_eq!(machine.get_step_count(), 2);
 }
 
 #[test]
