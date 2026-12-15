@@ -7,17 +7,19 @@ pub enum EncodeError {
 
 fn opcode_of(instruction: &Instruction) -> Opcode {
     match instruction {
+        Instruction::HALT => Opcode::HALT,
         Instruction::PUSH(_) => Opcode::PUSH,
-        Instruction::ADD => Opcode::ADD,
-        Instruction::SUB => Opcode::SUB,
         Instruction::POP => Opcode::POP,
         Instruction::DUP => Opcode::DUP,
         Instruction::SWAP => Opcode::SWAP,
+        Instruction::ADD => Opcode::ADD,
+        Instruction::SUB => Opcode::SUB,
+        Instruction::LOAD(_) => Opcode::LOAD,
+        Instruction::STORE(_) => Opcode::STORE,
         Instruction::JMP(_) => Opcode::JMP,
         Instruction::JZ(_) => Opcode::JZ,
         Instruction::JNZ(_) => Opcode::JNZ,
         Instruction::PRINT => Opcode::PRINT,
-        Instruction::HALT => Opcode::HALT,
     }
 }
 

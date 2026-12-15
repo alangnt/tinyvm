@@ -743,22 +743,11 @@ fn first_unknown_opcode() {
 fn second_unknown_opcode() {
     let mut machine = Machine::new();
 
-    // Load byte 0x07
-    machine.load(&[0x07]);
+    // Load byte 0x0D
+    machine.load(&[0x0D]);
 
     let result = machine.run(1000);
-    assert_eq!(result, Err(MachineError::InvalidOpcode(0x07, 0x0600)));
-}
-
-#[test]
-fn third_unknown_opcode() {
-    let mut machine = Machine::new();
-
-    // Load byte 0x08
-    machine.load(&[0x08]);
-
-    let result = machine.run(1000);
-    assert_eq!(result, Err(MachineError::InvalidOpcode(0x08, 0x0600)));
+    assert_eq!(result, Err(MachineError::InvalidOpcode(0x0D, 0x0600)));
 }
 
 #[test]

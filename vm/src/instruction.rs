@@ -7,6 +7,8 @@ pub enum Instruction {
     SWAP,
     ADD,
     SUB,
+    LOAD(u16),
+    STORE(u16),
     JMP(usize),
     JZ(usize),
     JNZ(usize),

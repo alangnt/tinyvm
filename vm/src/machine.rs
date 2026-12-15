@@ -201,8 +201,18 @@ impl Machine {
                 self.status.update_zn(diff);
                 self.status.assign(Flag::Carry, !is_underflowing);
             }
-            Opcode::LOAD => return Err(MachineError::InvalidOpcode(byte, self.pc)),
-            Opcode::STORE => return Err(MachineError::InvalidOpcode(byte, self.pc)),
+            Opcode::LOAD => {
+                let address_operand = self.read_address(self.pc.wrapping_add(1));
+                let byte = self.read_byte(address_operand);
+
+                self.push_byte(byte);
+            }
+            Opcode::STORE => {
+                let address_operand = self.read_address(self.pc.wrapping_add(1));
+                let byte = self.pop_byte();
+
+                self.write_byte(byte, address_operand);
+            }
             Opcode::JMP => next_pc = self.read_address(self.pc.wrapping_add(1)),
             Opcode::JZ => {
                 if self.status.is_set(Flag::Zero) {
