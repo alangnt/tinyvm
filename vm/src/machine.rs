@@ -89,6 +89,16 @@ impl Machine {
         self.pc = address;
     }
 
+    fn push_byte(&mut self, byte: u8) {
+        self.memory[usize::from(STACK_BASE.wrapping_add(u16::from(self.sp)))] = byte;
+        self.sp = self.sp.wrapping_sub(1);
+    }
+
+    fn pop_byte(&mut self) -> u8 {
+        self.sp = self.sp.wrapping_add(1);
+        self.memory[usize::from(STACK_BASE.wrapping_add(u16::from(self.sp)))]
+    }
+
     pub fn load(&mut self, program: &[u8]) {
         for (index, byte) in program.iter().enumerate() {
             self.write_byte(*byte, PROGRAM_START.wrapping_add(index as u16));
@@ -181,7 +191,6 @@ impl Machine {
             return Ok(ProgramStatus::Halted);
         }
 
-        // TODO
         let byte = self.read_byte(self.pc);
 
         let opcode = Opcode::from_byte(byte).ok_or(MachineError::InvalidOpcode(byte, self.pc))?;
