@@ -42,7 +42,7 @@ impl Opcode {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct OpcodeInfo {
     pub opcode: Opcode,
     pub byte: u8,
