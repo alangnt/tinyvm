@@ -1,30 +1,30 @@
-use tinyvm::{Instruction, MEMORY_SIZE, Machine, MachineError, ProgramStatus, encode};
+use tinyvm::{EncodeError, Instruction, MEMORY_SIZE, Machine, MachineError, ProgramStatus, encode};
 
 fn run_helper(
     instructions: &[Instruction],
     limit: usize,
-) -> (Machine, Result<ProgramStatus, MachineError>) {
+) -> Result<(Machine, Result<ProgramStatus, MachineError>), EncodeError> {
     let mut machine = Machine::new();
 
-    let encode_result = encode(instructions).unwrap();
+    let encode_result = encode(instructions)?;
 
     machine.load(&encode_result);
 
     let result = machine.run(limit);
 
-    (machine, result)
+    Ok((machine, result))
 }
 
 fn run_on(
     machine: &mut Machine,
     instructions: &[Instruction],
     limit: usize,
-) -> Result<ProgramStatus, MachineError> {
-    let encode_result = encode(instructions).unwrap();
+) -> Result<Result<ProgramStatus, MachineError>, EncodeError> {
+    let encode_result = encode(instructions)?;
 
     machine.load(&encode_result);
 
-    machine.run(limit)
+    Ok(machine.run(limit))
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn read_byte() {
 }
 
 #[test]
-fn add_bytes() {
+fn add_bytes() -> Result<(), EncodeError> {
     // Now we run a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
@@ -59,7 +59,7 @@ fn add_bytes() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
@@ -67,10 +67,12 @@ fn add_bytes() {
     assert_eq!(*machine.get_stack(), vec![2, 25]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0607);
+
+    Ok(())
 }
 
 #[test]
-fn add_bytes_over_u8() {
+fn add_bytes_over_u8() -> Result<(), EncodeError> {
     // Run a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(255),
@@ -79,7 +81,7 @@ fn add_bytes_over_u8() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
@@ -87,27 +89,33 @@ fn add_bytes_over_u8() {
     assert_eq!(*machine.get_stack(), vec![0]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0605);
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_add_empty_stack() {
+fn stack_underflow_on_add_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0600)));
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_add_one_item_stack() {
+fn stack_underflow_on_add_one_item_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::ADD, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0602)));
+
+    Ok(())
 }
 
 #[test]
-fn sub_bytes() {
+fn sub_bytes() -> Result<(), EncodeError> {
     // Now we run a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
@@ -117,7 +125,7 @@ fn sub_bytes() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
@@ -125,10 +133,12 @@ fn sub_bytes() {
     assert_eq!(*machine.get_stack(), vec![2, 5]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0607);
+
+    Ok(())
 }
 
 #[test]
-fn sub_bytes_over_u8() {
+fn sub_bytes_over_u8() -> Result<(), EncodeError> {
     // Run a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(0),
@@ -137,7 +147,7 @@ fn sub_bytes_over_u8() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
@@ -145,27 +155,33 @@ fn sub_bytes_over_u8() {
     assert_eq!(*machine.get_stack(), vec![255]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0605);
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_sub_empty_stack() {
+fn stack_underflow_on_sub_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0600)));
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_sub_one_item_stack() {
+fn stack_underflow_on_sub_one_item_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::SUB, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0602)));
+
+    Ok(())
 }
 
 #[test]
-fn pop_bytes() {
+fn pop_bytes() -> Result<(), EncodeError> {
     // Run a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
@@ -174,48 +190,56 @@ fn pop_bytes() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![1]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0605);
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_pop_empty_stack() {
+fn stack_underflow_on_pop_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::POP, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0600)));
+
+    Ok(())
 }
 
 #[test]
-fn dup_bytes() {
+fn dup_bytes() -> Result<(), EncodeError> {
     // Run a few instructions
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(7), Instruction::DUP, Instruction::HALT];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![7, 7]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0603);
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_dup_empty_stack() {
+fn stack_underflow_on_dup_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::DUP, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0600)));
+
+    Ok(())
 }
 
 #[test]
-fn swap_bytes() {
+fn swap_bytes() -> Result<(), EncodeError> {
     // Run a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
@@ -224,36 +248,42 @@ fn swap_bytes() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![2, 1]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0605);
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_swap_empty_stack() {
+fn stack_underflow_on_swap_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::SWAP, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0600)));
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_swap_one_item_stack() {
+fn stack_underflow_on_swap_one_item_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> =
         vec![Instruction::PUSH(1), Instruction::SWAP, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0602)));
+
+    Ok(())
 }
 
 #[test]
-fn jmp_pc() {
+fn jmp_pc() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
         Instruction::JMP(3),
@@ -262,7 +292,7 @@ fn jmp_pc() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
@@ -270,10 +300,12 @@ fn jmp_pc() {
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0609);
     assert_eq!(*machine.get_step_count(), 4);
+
+    Ok(())
 }
 
 #[test]
-fn jz_pc() {
+fn jz_pc() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(0),
         Instruction::PUSH(0),
@@ -285,17 +317,19 @@ fn jz_pc() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![0, 1, 3]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x060E);
     assert_eq!(*machine.get_step_count(), 7);
+
+    Ok(())
 }
 
 #[test]
-fn jnz_pc() {
+fn jnz_pc() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
         Instruction::JNZ(3),
@@ -304,17 +338,19 @@ fn jnz_pc() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![1, 3]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0609);
     assert_eq!(*machine.get_step_count(), 4);
+
+    Ok(())
 }
 
 #[test]
-fn print_byte() {
+fn print_byte() -> Result<(), EncodeError> {
     // Now we add a few instructions
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
@@ -324,41 +360,47 @@ fn print_byte() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // Then we assert again against the new values
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert_eq!(*machine.get_output(), vec![5]);
     assert_eq!(*machine.get_pc(), 0x0607);
+
+    Ok(())
 }
 
 #[test]
-fn stack_underflow_on_print_empty_stack() {
+fn stack_underflow_on_print_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::PRINT, Instruction::HALT];
 
-    let (_, result) = run_helper(&instructions, 1000);
+    let (_, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Err(MachineError::StackUnderflow(0x0600)));
+
+    Ok(())
 }
 
 #[test]
-fn read_instructions() {
+fn read_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
         Instruction::PUSH(10),
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![2, 10]);
     assert!(machine.get_output().is_empty());
     assert_eq!(*machine.get_pc(), 0x0604);
+
+    Ok(())
 }
 
 #[test]
-fn read_basic_instructions() {
+fn read_basic_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
         Instruction::PUSH(10),
@@ -370,16 +412,18 @@ fn read_basic_instructions() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![12]);
     assert_eq!(*machine.get_output(), vec![252]);
     assert_eq!(*machine.get_pc(), 0x060B);
+
+    Ok(())
 }
 
 #[test]
-fn read_complex_instructions() {
+fn read_complex_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
         Instruction::PRINT,
@@ -388,16 +432,18 @@ fn read_complex_instructions() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
     assert_eq!(*machine.get_pc(), 0x0606);
+
+    Ok(())
 }
 
 #[test]
-fn instructions_after_halt_ignored() {
+fn instructions_after_halt_ignored() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(1),
         Instruction::PRINT,
@@ -409,16 +455,18 @@ fn instructions_after_halt_ignored() {
         Instruction::PRINT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert!(machine.get_stack().is_empty());
     assert_eq!(*machine.get_output(), vec![1, 2]);
     assert_eq!(*machine.get_pc(), 0x0606);
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_after_add_stack_overflow() {
+fn check_flags_after_add_stack_overflow() -> Result<(), EncodeError> {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -427,7 +475,7 @@ fn check_flags_after_add_stack_overflow() {
         Instruction::HALT,
     ];
 
-    let result = run_on(&mut machine, &instructions, 1000);
+    let result = run_on(&mut machine, &instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // Before ADD, Z and C shouldn't be set
@@ -435,15 +483,17 @@ fn check_flags_after_add_stack_overflow() {
 
     let instructions: Vec<Instruction> = vec![Instruction::ADD, Instruction::HALT];
 
-    let result = run_on(&mut machine, &instructions, 1000);
+    let result = run_on(&mut machine, &instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After ADD, Z and C should be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_after_small_add() {
+fn check_flags_after_small_add() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(2),
         Instruction::PUSH(3),
@@ -451,15 +501,17 @@ fn check_flags_after_small_add() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After ADD, status remains unchanged
     assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_after_big_add() {
+fn check_flags_after_big_add() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(100),
         Instruction::PUSH(100),
@@ -467,15 +519,17 @@ fn check_flags_after_big_add() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After ADD, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_after_sub() {
+fn check_flags_after_sub() -> Result<(), EncodeError> {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -484,7 +538,7 @@ fn check_flags_after_sub() {
         Instruction::HALT,
     ];
 
-    let result = run_on(&mut machine, &instructions, 1000);
+    let result = run_on(&mut machine, &instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // Before SUB, Z and C shouldn't be set
@@ -492,15 +546,17 @@ fn check_flags_after_sub() {
 
     let instructions: Vec<Instruction> = vec![Instruction::SUB, Instruction::HALT];
 
-    let result = run_on(&mut machine, &instructions, 1000);
+    let result = run_on(&mut machine, &instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After SUB, Z and C should be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_after_sub_below_zero() {
+fn check_flags_after_sub_below_zero() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(0),
         Instruction::PUSH(1),
@@ -508,16 +564,18 @@ fn check_flags_after_sub_below_zero() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_after_bigger_sub_below_zero() {
+fn check_flags_after_bigger_sub_below_zero() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(3),
         Instruction::PUSH(5),
@@ -525,16 +583,18 @@ fn check_flags_after_bigger_sub_below_zero() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+
+    Ok(())
 }
 
 #[test]
-fn check_flags_complex_workflow() {
+fn check_flags_complex_workflow() -> Result<(), EncodeError> {
     let mut machine = Machine::new();
 
     let instructions: Vec<Instruction> = vec![
@@ -544,7 +604,7 @@ fn check_flags_complex_workflow() {
         Instruction::HALT,
     ];
 
-    let result = run_on(&mut machine, &instructions, 1000);
+    let result = run_on(&mut machine, &instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After ADD, only Z should be set
@@ -559,15 +619,17 @@ fn check_flags_complex_workflow() {
         Instruction::HALT,
     ];
 
-    let result = run_on(&mut machine, &instructions, 1000);
+    let result = run_on(&mut machine, &instructions, 1000)?;
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     // After the instructions, should have the same status
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZc");
+
+    Ok(())
 }
 
 #[test]
-fn countdown_instructions() {
+fn countdown_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![
         Instruction::PUSH(5),
         Instruction::DUP,
@@ -578,13 +640,15 @@ fn countdown_instructions() {
         Instruction::HALT,
     ];
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![5, 4, 3, 2, 1]);
     assert_eq!(*machine.get_step_count(), 27);
+
+    Ok(())
 }
 
 fn build_multiplication_program(counter: u8, accumulator: u8) -> Vec<Instruction> {
@@ -609,49 +673,57 @@ fn build_multiplication_program(counter: u8, accumulator: u8) -> Vec<Instruction
 }
 
 #[test]
-fn first_multiplication_instructions() {
+fn first_multiplication_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = build_multiplication_program(6, 7);
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![42]);
+
+    Ok(())
 }
 
 #[test]
-fn second_multiplication_instructions() {
+fn second_multiplication_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = build_multiplication_program(6, 0);
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![0]);
+
+    Ok(())
 }
 
 #[test]
-fn third_multiplication_instructions() {
+fn third_multiplication_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = build_multiplication_program(10, 25);
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![250]);
+
+    Ok(())
 }
 
 #[test]
-fn fourth_multiplication_instructions() {
+fn fourth_multiplication_instructions() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = build_multiplication_program(0, 6);
 
-    let (machine, result) = run_helper(&instructions, 1000);
+    let (machine, result) = run_helper(&instructions, 1000)?;
 
     assert_eq!(result, Ok(ProgramStatus::Halted));
 
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![0]);
+
+    Ok(())
 }
