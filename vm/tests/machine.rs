@@ -647,6 +647,7 @@ fn countdown_instructions() -> Result<(), EncodeError> {
     assert_eq!(*machine.get_stack(), vec![0]);
     assert_eq!(*machine.get_output(), vec![5, 4, 3, 2, 1]);
     assert_eq!(*machine.get_step_count(), 27);
+    assert_eq!(*machine.get_pc(), 0x060A);
 
     Ok(())
 }
