@@ -174,28 +174,6 @@ impl Machine {
         }
     }
 
-    fn swap(&mut self) -> Result<(), MachineError> {
-        if self.stack.len() < 2 {
-            Err(MachineError::StackUnderflow(self.pc))
-        } else {
-            let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-
-            self.stack.push(bytes[1]);
-            self.stack.push(bytes[0]);
-            Ok(())
-        }
-    }
-
-    fn print(&mut self) -> Result<(), MachineError> {
-        match self.stack.pop() {
-            None => Err(MachineError::StackUnderflow(self.pc)),
-            Some(byte) => {
-                self.output.push(byte);
-                Ok(())
-            }
-        }
-    }
-
     pub fn step(&mut self) -> Result<ProgramStatus, MachineError> {
         if self.has_halted {
             return Ok(ProgramStatus::Halted);
@@ -227,7 +205,13 @@ impl Machine {
                     self.read_byte(STACK_BASE.wrapping_add(u16::from(self.sp.wrapping_add(1))));
                 self.push_byte(byte_to_push)
             }
-            Opcode::SWAP => self.swap()?,
+            Opcode::SWAP => {
+                let first_byte_to_swap = self.pop_byte();
+                let second_byte_to_swap = self.pop_byte();
+
+                self.push_byte(first_byte_to_swap);
+                self.push_byte(second_byte_to_swap);
+            }
             Opcode::ADD => self.add()?,
             Opcode::SUB => self.sub()?,
             Opcode::LOAD => return Err(MachineError::InvalidOpcode(byte, self.pc)),
