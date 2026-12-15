@@ -25,7 +25,6 @@ pub enum ProgramStatus {
 
 #[derive(Debug)]
 pub struct Machine {
-    stack: Vec<u8>,
     output: Vec<u8>,
     pc: u16,
     sp: u8,
@@ -38,7 +37,6 @@ pub struct Machine {
 impl Machine {
     pub fn new() -> Self {
         Self {
-            stack: vec![],
             output: vec![],
             pc: 0,
             sp: 0xFF,
@@ -140,40 +138,6 @@ impl Machine {
         self.set_pc(PROGRAM_START);
     }
 
-    fn add(&mut self) -> Result<(), MachineError> {
-        if self.stack.len() < 2 {
-            Err(MachineError::StackUnderflow(self.pc))
-        } else {
-            let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let (sum, is_overflowing) = bytes[0].overflowing_add(bytes[1]);
-
-            self.stack.push(sum);
-
-            // After a successful ADD
-            self.status.update_zn(sum);
-            self.status.assign(Flag::Carry, is_overflowing);
-
-            Ok(())
-        }
-    }
-
-    fn sub(&mut self) -> Result<(), MachineError> {
-        if self.stack.len() < 2 {
-            Err(MachineError::StackUnderflow(self.pc))
-        } else {
-            let bytes: Vec<u8> = self.stack.split_off(self.stack.len() - 2);
-            let (sum, is_underflowing) = bytes[0].overflowing_sub(bytes[1]);
-
-            self.stack.push(sum);
-
-            // After a successful SUB
-            self.status.update_zn(sum);
-            self.status.assign(Flag::Carry, !is_underflowing);
-
-            Ok(())
-        }
-    }
-
     pub fn step(&mut self) -> Result<ProgramStatus, MachineError> {
         if self.has_halted {
             return Ok(ProgramStatus::Halted);
@@ -212,8 +176,31 @@ impl Machine {
                 self.push_byte(first_byte_to_swap);
                 self.push_byte(second_byte_to_swap);
             }
-            Opcode::ADD => self.add()?,
-            Opcode::SUB => self.sub()?,
+            Opcode::ADD => {
+                let first_byte_to_swap = self.pop_byte();
+                let second_byte_to_swap = self.pop_byte();
+
+                let (sum, is_overflowing) = second_byte_to_swap.overflowing_add(first_byte_to_swap);
+
+                self.push_byte(sum);
+
+                // After a successful ADD
+                self.status.update_zn(sum);
+                self.status.assign(Flag::Carry, is_overflowing);
+            }
+            Opcode::SUB => {
+                let first_byte_to_swap = self.pop_byte();
+                let second_byte_to_swap = self.pop_byte();
+
+                let (diff, is_underflowing) =
+                    second_byte_to_swap.overflowing_sub(first_byte_to_swap);
+
+                self.push_byte(diff);
+
+                // After a successful SUB
+                self.status.update_zn(diff);
+                self.status.assign(Flag::Carry, !is_underflowing);
+            }
             Opcode::LOAD => return Err(MachineError::InvalidOpcode(byte, self.pc)),
             Opcode::STORE => return Err(MachineError::InvalidOpcode(byte, self.pc)),
             Opcode::JMP => next_pc = self.read_address(self.pc.wrapping_add(1)),
