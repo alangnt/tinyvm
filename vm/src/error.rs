@@ -11,7 +11,11 @@ impl fmt::Display for MachineError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match &self {
             MachineError::InvalidOpcode(byte, address) => {
-                write!(f, "invalid opcode. byte: {}, address: {:#X}", byte, address)
+                write!(
+                    f,
+                    "invalid opcode. byte: {:#04X}, address: {:#06X}",
+                    byte, address
+                )
             }
             MachineError::StackUnderflow(pc) => {
                 write!(f, "stack underflow at instruction {}", pc)

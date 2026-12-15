@@ -5,7 +5,7 @@ fn display_invalid_opcode() {
     let error = MachineError::InvalidOpcode(5, 0x6000);
     assert_eq!(
         error.to_string(),
-        "invalid opcode. byte: 5, address: 0x6000"
+        "invalid opcode. byte: 0x05, address: 0x6000"
     );
 }
 
