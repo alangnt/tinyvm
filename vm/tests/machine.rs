@@ -7,7 +7,6 @@ fn run_helper(
     let mut machine = Machine::new();
 
     let encode_result = encode(instructions)?;
-
     machine.load(&encode_result);
 
     let result = machine.run(limit);
@@ -21,7 +20,6 @@ fn run_on(
     limit: usize,
 ) -> Result<Result<ProgramStatus, MachineError>, EncodeError> {
     let encode_result = encode(instructions)?;
-
     machine.load(&encode_result);
 
     Ok(machine.run(limit))
@@ -34,6 +32,7 @@ fn build_machine() {
     assert!(machine.get_stack().is_empty());
     assert!(machine.get_output().is_empty());
     assert_eq!(machine.get_pc(), 0);
+    assert_eq!(machine.get_sp(), 0xFF);
     assert_eq!(machine.get_status().get(), 0);
     assert!(!machine.get_has_halted());
     assert_eq!(machine.get_step_count(), 0);

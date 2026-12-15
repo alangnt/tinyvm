@@ -4,6 +4,7 @@ use crate::{MachineError, Opcode};
 
 pub const MEMORY_SIZE: usize = 65_536;
 pub const PROGRAM_START: u16 = 0x0600;
+const STACK_BASE: u16 = 0x0100;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum ProgramStatus {
@@ -16,6 +17,7 @@ pub struct Machine {
     stack: Vec<u8>,
     output: Vec<u8>,
     pc: u16,
+    sp: u8,
     status: Status,
     has_halted: bool,
     step_count: usize,
@@ -28,6 +30,7 @@ impl Machine {
             stack: vec![],
             output: vec![],
             pc: 0,
+            sp: 0xFF,
             status: Status::new(),
             has_halted: false,
             step_count: 0,
@@ -45,6 +48,10 @@ impl Machine {
 
     pub fn get_pc(&self) -> u16 {
         self.pc
+    }
+
+    pub fn get_sp(&self) -> u8 {
+        self.sp
     }
 
     pub fn get_status(&self) -> &Status {
