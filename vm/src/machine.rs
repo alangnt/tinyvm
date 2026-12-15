@@ -140,10 +140,6 @@ impl Machine {
         self.set_pc(PROGRAM_START);
     }
 
-    fn push(&mut self, byte: u8) {
-        self.stack.push(byte);
-    }
-
     fn add(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
             Err(MachineError::StackUnderflow(self.pc))
@@ -174,15 +170,6 @@ impl Machine {
             self.status.update_zn(sum);
             self.status.assign(Flag::Carry, !is_underflowing);
 
-            Ok(())
-        }
-    }
-
-    fn pop(&mut self) -> Result<(), MachineError> {
-        if self.stack.is_empty() {
-            Err(MachineError::StackUnderflow(self.pc))
-        } else {
-            self.stack.pop();
             Ok(())
         }
     }
@@ -240,9 +227,11 @@ impl Machine {
             }
             Opcode::PUSH => {
                 let byte_to_push = self.read_byte(self.pc.wrapping_add(1));
-                self.push(byte_to_push)
+                self.push_byte(byte_to_push)
             }
-            Opcode::POP => self.pop()?,
+            Opcode::POP => {
+                self.pop_byte();
+            }
             Opcode::DUP => self.dup()?,
             Opcode::SWAP => self.swap()?,
             Opcode::ADD => self.add()?,
