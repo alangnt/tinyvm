@@ -74,6 +74,22 @@ impl Machine {
         ])
     }
 
+    pub fn write_byte(&mut self, byte: u8, address: u16) {
+        self.memory[usize::from(address)] = byte;
+    }
+
+    pub fn set_pc(&mut self, address: u16) {
+        self.pc = address;
+    }
+
+    pub fn load(&mut self, program: &[u8]) {
+        for (index, byte) in program.iter().enumerate() {
+            self.write_byte(*byte, PROGRAM_START.wrapping_add(index as u16));
+        }
+
+        self.set_pc(PROGRAM_START);
+    }
+
     fn push(&mut self, byte: u8) {
         self.stack.push(byte);
     }
