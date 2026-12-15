@@ -174,16 +174,6 @@ impl Machine {
         }
     }
 
-    fn dup(&mut self) -> Result<(), MachineError> {
-        match self.stack.last().cloned() {
-            None => Err(MachineError::StackUnderflow(self.pc)),
-            Some(byte) => {
-                self.stack.push(byte);
-                Ok(())
-            }
-        }
-    }
-
     fn swap(&mut self) -> Result<(), MachineError> {
         if self.stack.len() < 2 {
             Err(MachineError::StackUnderflow(self.pc))
@@ -232,7 +222,11 @@ impl Machine {
             Opcode::POP => {
                 self.pop_byte();
             }
-            Opcode::DUP => self.dup()?,
+            Opcode::DUP => {
+                let byte_to_push =
+                    self.read_byte(STACK_BASE.wrapping_add(u16::from(self.sp.wrapping_add(1))));
+                self.push_byte(byte_to_push)
+            }
             Opcode::SWAP => self.swap()?,
             Opcode::ADD => self.add()?,
             Opcode::SUB => self.sub()?,
