@@ -14,6 +14,14 @@ fn build_machine() {
 }
 
 #[test]
+fn read_byte() {
+    let machine = Machine::new();
+
+    let byte = machine.read_byte(0x6000);
+    assert_eq!(byte, 0);
+}
+
+#[test]
 fn add_bytes() {
     let mut machine = Machine::new();
 
@@ -64,14 +72,6 @@ fn stack_underflow_on_add_empty_stack() {
 
     let instructions_result = machine.run(&instructions, 1000);
     assert_eq!(instructions_result, Err(MachineError::StackUnderflow(0)));
-}
-
-#[test]
-fn read_byte() {
-    let machine = Machine::new();
-
-    let byte = machine.read_byte(0x6000);
-    assert_eq!(byte, 0);
 }
 
 #[test]
