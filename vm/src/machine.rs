@@ -243,7 +243,10 @@ impl Machine {
                     next_pc = self.read_address(self.pc.wrapping_add(1))
                 }
             }
-            Opcode::PRINT => self.print()?,
+            Opcode::PRINT => {
+                let byte_to_print = self.pop_byte();
+                self.output.push(byte_to_print);
+            }
         }
 
         self.pc = next_pc;
