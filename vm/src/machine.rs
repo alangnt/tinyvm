@@ -178,10 +178,11 @@ impl Machine {
             return Ok(ProgramStatus::Halted);
         }
 
+        // TODO
         let instruction = instructions
             .get(usize::from(self.pc))
             .copied()
-            .ok_or(MachineError::IndexOutOfBounds(self.pc))?;
+            .ok_or(MachineError::StackUnderflow(self.pc))?;
 
         match instruction {
             Instruction::PUSH(byte) => self.push(byte),
