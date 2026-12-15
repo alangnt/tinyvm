@@ -730,7 +730,7 @@ fn fourth_multiplication_instructions() -> Result<(), EncodeError> {
 }
 
 #[test]
-fn unknown_opcode() {
+fn first_unknown_opcode() {
     let mut machine = Machine::new();
 
     // Load byte 0xFF
@@ -738,7 +738,10 @@ fn unknown_opcode() {
 
     let result = machine.run(1000);
     assert_eq!(result, Err(MachineError::InvalidOpcode(0xFF, 0x0600)));
+}
 
+#[test]
+fn second_unknown_opcode() {
     let mut machine = Machine::new();
 
     // Load byte 0x07
@@ -746,7 +749,10 @@ fn unknown_opcode() {
 
     let result = machine.run(1000);
     assert_eq!(result, Err(MachineError::InvalidOpcode(0x07, 0x0600)));
+}
 
+#[test]
+fn third_unknown_opcode() {
     let mut machine = Machine::new();
 
     // Load byte 0x08
