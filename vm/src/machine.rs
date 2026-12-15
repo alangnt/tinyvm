@@ -38,8 +38,16 @@ impl Machine {
         }
     }
 
-    pub fn get_stack(&self) -> &[u8] {
-        &self.stack
+    pub fn get_stack(&self) -> Vec<u8> {
+        let mut stack: Vec<u8> = vec![];
+
+        let number_of_values = 0xFFu16.wrapping_sub(u16::from(self.sp));
+        for i in 0..number_of_values {
+            let byte = self.read_byte((STACK_BASE + 0xFF) - i);
+            stack.push(byte);
+        }
+
+        stack
     }
 
     pub fn get_output(&self) -> &Vec<u8> {
