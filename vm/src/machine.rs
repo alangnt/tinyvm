@@ -1,6 +1,6 @@
 use status::{Flag, Status};
 
-use crate::{Instruction, MachineError};
+use crate::{MachineError, Opcode};
 
 pub const MEMORY_SIZE: usize = 65_536;
 pub const PROGRAM_START: u16 = 0x0600;
@@ -159,26 +159,6 @@ impl Machine {
         }
     }
 
-    fn jmp(&mut self, pc: u16) {
-        self.pc = pc;
-    }
-
-    fn jz(&mut self, pc: u16) {
-        if self.status.is_set(Flag::Zero) {
-            self.pc = pc;
-        } else {
-            self.pc += 1;
-        }
-    }
-
-    fn jnz(&mut self, pc: u16) {
-        if !self.status.is_set(Flag::Zero) {
-            self.pc = pc;
-        } else {
-            self.pc += 1;
-        }
-    }
-
     fn print(&mut self) -> Result<(), MachineError> {
         match self.stack.pop() {
             None => Err(MachineError::StackUnderflow(self.pc)),
@@ -189,53 +169,56 @@ impl Machine {
         }
     }
 
-    pub fn step(&mut self, instructions: &[Instruction]) -> Result<ProgramStatus, MachineError> {
+    pub fn step(&mut self) -> Result<ProgramStatus, MachineError> {
         if self.has_halted {
             return Ok(ProgramStatus::Halted);
         }
 
         // TODO
-        let instruction = instructions
-            .get(usize::from(self.pc))
-            .copied()
-            .ok_or(MachineError::StackUnderflow(self.pc))?;
+        let byte = self.read_byte(self.pc);
 
-        match instruction {
-            Instruction::PUSH(byte) => self.push(byte),
-            Instruction::ADD => self.add()?,
-            Instruction::SUB => self.sub()?,
-            Instruction::POP => self.pop()?,
-            Instruction::DUP => self.dup()?,
-            Instruction::SWAP => self.swap()?,
-            Instruction::JMP(pc) => self.jmp(pc),
-            Instruction::JZ(pc) => self.jz(pc),
-            Instruction::JNZ(pc) => self.jnz(pc),
-            Instruction::PRINT => self.print()?,
-            Instruction::HALT => {
+        let opcode = Opcode::from_byte(byte).ok_or(MachineError::InvalidOpcode(byte, self.pc))?;
+
+        let mut next_pc = self.pc.wrapping_add(u16::from(opcode.info().length));
+
+        match opcode {
+            Opcode::HALT => {
                 self.has_halted = true;
                 self.step_count += 1;
                 return Ok(ProgramStatus::Halted);
             }
+            Opcode::PUSH => {
+                let byte_to_push = self.read_byte(self.pc.wrapping_add(1));
+                self.push(byte_to_push)
+            }
+            Opcode::POP => self.pop()?,
+            Opcode::DUP => self.dup()?,
+            Opcode::SWAP => self.swap()?,
+            Opcode::ADD => self.add()?,
+            Opcode::SUB => self.sub()?,
+            Opcode::LOAD => return Err(MachineError::InvalidOpcode(byte, self.pc)),
+            Opcode::STORE => return Err(MachineError::InvalidOpcode(byte, self.pc)),
+            Opcode::JMP => next_pc = self.read_address(self.pc.wrapping_add(1)),
+            Opcode::JZ => {
+                if self.status.is_set(Flag::Zero) {
+                    next_pc = self.read_address(self.pc.wrapping_add(1))
+                }
+            }
+            Opcode::JNZ => {
+                if !self.status.is_set(Flag::Zero) {
+                    next_pc = self.read_address(self.pc.wrapping_add(1))
+                }
+            }
+            Opcode::PRINT => self.print()?,
         }
 
-        if !matches!(
-            instruction,
-            Instruction::JMP(_) | Instruction::JZ(_) | Instruction::JNZ(_)
-        ) {
-            self.pc += 1;
-        }
+        self.pc = next_pc;
         self.step_count += 1;
 
         Ok(ProgramStatus::Running)
     }
 
-    pub fn run(
-        &mut self,
-        instructions: &[Instruction],
-        limit: usize,
-    ) -> Result<ProgramStatus, MachineError> {
-        // Switch as we grow the project
-        self.pc = 0;
+    pub fn run(&mut self, limit: usize) -> Result<ProgramStatus, MachineError> {
         self.step_count = 0;
         self.has_halted = false;
 
@@ -244,7 +227,7 @@ impl Machine {
                 return Err(MachineError::StepLimit(limit));
             }
 
-            let instruction_result = self.step(instructions);
+            let instruction_result = self.step();
 
             if !matches!(instruction_result, Ok(ProgramStatus::Running)) {
                 return instruction_result;
