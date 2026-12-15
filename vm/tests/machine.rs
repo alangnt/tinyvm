@@ -727,3 +727,60 @@ fn fourth_multiplication_instructions() -> Result<(), EncodeError> {
 
     Ok(())
 }
+
+#[test]
+fn unknown_opcode() {
+    let mut machine = Machine::new();
+
+    // Load byte 0xFF
+    machine.load(&[0xFF]);
+
+    let result = machine.run(1000);
+    assert_eq!(result, Err(MachineError::InvalidOpcode(0xFF, 0x0600)));
+
+    let mut machine = Machine::new();
+
+    // Load byte 0x07
+    machine.load(&[0x07]);
+
+    let result = machine.run(1000);
+    assert_eq!(result, Err(MachineError::InvalidOpcode(0x07, 0x0600)));
+
+    let mut machine = Machine::new();
+
+    // Load byte 0x08
+    machine.load(&[0x08]);
+
+    let result = machine.run(1000);
+    assert_eq!(result, Err(MachineError::InvalidOpcode(0x08, 0x0600)));
+}
+
+#[test]
+fn jump_into_untouched_memory() {
+    let mut machine = Machine::new();
+
+    machine.load(&[0x09, 0x00, 0x07]);
+
+    let result = machine.run(1000);
+
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+    assert_eq!(*machine.get_pc(), 0x0700);
+    assert_eq!(*machine.get_step_count(), 2);
+}
+
+#[test]
+fn wrap_around_at_the_end_of_memory() {
+    let mut machine = Machine::new();
+
+    machine.write_byte(0x01, 0xFFFF);
+    machine.write_byte(0x2A, 0x0000);
+    machine.write_byte(0x0C, 0x0001);
+    machine.write_byte(0x00, 0x0002);
+
+    machine.set_pc(0xFFFF);
+
+    let result = machine.run(1000);
+
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+    assert_eq!(machine.get_output(), &vec![42]);
+}
