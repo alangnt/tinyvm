@@ -10,9 +10,15 @@ fn display_invalid_opcode() {
 }
 
 #[test]
+fn display_stack_overflow() {
+    let error = MachineError::StackOverflow(0);
+    assert_eq!(error.to_string(), "stack overflow at 0x0000");
+}
+
+#[test]
 fn display_stack_underflow() {
     let error = MachineError::StackUnderflow(0);
-    assert_eq!(error.to_string(), "stack underflow at instruction 0");
+    assert_eq!(error.to_string(), "stack underflow at 0x0000");
 }
 
 #[test]

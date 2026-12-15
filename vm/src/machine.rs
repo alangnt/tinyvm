@@ -6,6 +6,17 @@ pub const MEMORY_SIZE: usize = 65_536;
 pub const PROGRAM_START: u16 = 0x0600;
 const STACK_BASE: u16 = 0x0100;
 
+fn stack_needs(opcode: Opcode) -> (u8, u8) {
+    // (needed_values, needed_slots)
+    match opcode {
+        Opcode::PUSH | Opcode::LOAD => (0, 1),
+        Opcode::DUP => (1, 1),
+        Opcode::POP | Opcode::PRINT | Opcode::STORE => (1, 0),
+        Opcode::SWAP | Opcode::ADD | Opcode::SUB => (2, 0),
+        Opcode::JMP | Opcode::JZ | Opcode::JNZ | Opcode::HALT => (0, 0),
+    }
+}
+
 #[derive(Debug, Eq, PartialEq)]
 pub enum ProgramStatus {
     Running,
@@ -36,6 +47,20 @@ impl Machine {
             step_count: 0,
             memory: vec![0u8; MEMORY_SIZE],
         }
+    }
+
+    fn check_stack(&self, opcode: Opcode) -> Result<(), MachineError> {
+        let (needed_values, needed_slots) = stack_needs(opcode);
+
+        if needed_values > 0xFFu8.wrapping_sub(self.sp) {
+            return Err(MachineError::StackUnderflow(self.pc));
+        }
+
+        if needed_slots > self.sp {
+            return Err(MachineError::StackOverflow(self.pc));
+        }
+
+        Ok(())
     }
 
     pub fn get_stack(&self) -> Vec<u8> {
@@ -202,6 +227,8 @@ impl Machine {
         let byte = self.read_byte(self.pc);
 
         let opcode = Opcode::from_byte(byte).ok_or(MachineError::InvalidOpcode(byte, self.pc))?;
+
+        self.check_stack(opcode)?;
 
         let mut next_pc = self.pc.wrapping_add(u16::from(opcode.info().length));
 

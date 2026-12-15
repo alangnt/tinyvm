@@ -3,6 +3,7 @@ use std::{error::Error, fmt};
 #[derive(Debug, PartialEq)]
 pub enum MachineError {
     InvalidOpcode(u8, u16), // byte and address
+    StackOverflow(u16),     // pc
     StackUnderflow(u16),    // pc
     StepLimit(usize),       // limit
 }
@@ -17,8 +18,11 @@ impl fmt::Display for MachineError {
                     byte, address
                 )
             }
+            MachineError::StackOverflow(pc) => {
+                write!(f, "stack overflow at {:#06X}", pc)
+            }
             MachineError::StackUnderflow(pc) => {
-                write!(f, "stack underflow at instruction {}", pc)
+                write!(f, "stack underflow at {:#06X}", pc)
             }
             MachineError::StepLimit(limit) => {
                 write!(f, "step limit of {} reached", limit)
