@@ -6,9 +6,9 @@ pub enum Instruction {
     POP,
     DUP,
     SWAP,
-    JMP(u16),
-    JZ(u16),
-    JNZ(u16),
+    JMP(usize),
+    JZ(usize),
+    JNZ(usize),
     PRINT,
     HALT,
 }
