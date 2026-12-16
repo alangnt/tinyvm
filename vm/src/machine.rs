@@ -5,6 +5,7 @@ use crate::{MachineError, Opcode};
 pub const MEMORY_SIZE: usize = 65_536;
 pub const PROGRAM_START: u16 = 0x0600;
 const STACK_BASE: u16 = 0x0100;
+const BRANCH_TAKEN_PENALTY: u8 = 0x01;
 
 fn stack_needs(opcode: Opcode) -> (u8, u8) {
     // (needed_values, needed_slots)
@@ -21,6 +22,18 @@ fn stack_needs(opcode: Opcode) -> (u8, u8) {
 pub enum ProgramStatus {
     Running,
     Halted,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub struct StepResult {
+    pub status: ProgramStatus,
+    pub cycles: u8,
+}
+
+impl StepResult {
+    pub fn new(status: ProgramStatus, cycles: u8) -> Self {
+        Self { status, cycles }
+    }
 }
 
 #[derive(Debug)]
@@ -144,9 +157,9 @@ impl Machine {
         self.set_pc(PROGRAM_START);
     }
 
-    pub fn step(&mut self) -> Result<ProgramStatus, MachineError> {
+    pub fn step(&mut self) -> Result<StepResult, MachineError> {
         if self.has_halted {
-            return Ok(ProgramStatus::Halted);
+            return Ok(StepResult::new(ProgramStatus::Halted, 1));
         }
 
         let byte = self.read_byte(self.pc);
@@ -156,12 +169,14 @@ impl Machine {
         self.check_stack(opcode)?;
 
         let mut next_pc = self.pc.wrapping_add(u16::from(opcode.info().length));
+        let mut cycles = opcode.info().cycles;
 
         match opcode {
             Opcode::HALT => {
                 self.has_halted = true;
                 self.step_count += 1;
-                return Ok(ProgramStatus::Halted);
+                self.cycle_count += u64::from(cycles);
+                return Ok(StepResult::new(ProgramStatus::Halted, cycles));
             }
             Opcode::PUSH => {
                 let byte_to_push = self.read_byte(self.pc.wrapping_add(1));
@@ -222,11 +237,13 @@ impl Machine {
             Opcode::JMP => next_pc = self.read_address(self.pc.wrapping_add(1)),
             Opcode::JZ => {
                 if self.status.is_set(Flag::Zero) {
+                    cycles = cycles.wrapping_add(BRANCH_TAKEN_PENALTY);
                     next_pc = self.read_address(self.pc.wrapping_add(1))
                 }
             }
             Opcode::JNZ => {
                 if !self.status.is_set(Flag::Zero) {
+                    cycles = cycles.wrapping_add(BRANCH_TAKEN_PENALTY);
                     next_pc = self.read_address(self.pc.wrapping_add(1))
                 }
             }
@@ -238,12 +255,14 @@ impl Machine {
 
         self.pc = next_pc;
         self.step_count += 1;
+        self.cycle_count += u64::from(cycles);
 
-        Ok(ProgramStatus::Running)
+        Ok(StepResult::new(ProgramStatus::Running, cycles))
     }
 
     pub fn run(&mut self, limit: usize) -> Result<ProgramStatus, MachineError> {
         self.step_count = 0;
+        self.cycle_count = 0;
         self.has_halted = false;
 
         loop {
@@ -251,10 +270,10 @@ impl Machine {
                 return Err(MachineError::StepLimit(limit));
             }
 
-            let instruction_result = self.step();
+            let instruction_result = self.step()?;
 
-            if !matches!(instruction_result, Ok(ProgramStatus::Running)) {
-                return instruction_result;
+            if !matches!(instruction_result.status, ProgramStatus::Running) {
+                return Ok(instruction_result.status);
             }
         }
     }
