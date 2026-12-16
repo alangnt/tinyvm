@@ -44,3 +44,27 @@ fn build_opcode_from_out_of_range_byte() {
 
     assert_eq!(opcode, None);
 }
+
+#[test]
+fn check_cycle_count() {
+    let cycles_table: Vec<(Opcode, u8)> = vec![
+        (Opcode::HALT, 1),
+        (Opcode::PUSH, 2),
+        (Opcode::POP, 1),
+        (Opcode::DUP, 1),
+        (Opcode::SWAP, 1),
+        (Opcode::ADD, 2),
+        (Opcode::SUB, 2),
+        (Opcode::LOAD, 3),
+        (Opcode::STORE, 3),
+        (Opcode::JMP, 3),
+        (Opcode::JZ, 3),
+        (Opcode::JNZ, 3),
+        (Opcode::PRINT, 1),
+    ];
+
+    for (opcode, cycles) in cycles_table {
+        let opcode_info = Opcode::info(&opcode);
+        assert_eq!(opcode_info.cycles, cycles);
+    }
+}
