@@ -32,6 +32,7 @@ pub struct Machine {
     has_halted: bool,
     step_count: usize,
     memory: Vec<u8>,
+    cycle_count: u64,
 }
 
 impl Machine {
@@ -44,6 +45,7 @@ impl Machine {
             has_halted: false,
             step_count: 0,
             memory: vec![0u8; MEMORY_SIZE],
+            cycle_count: 0,
         }
     }
 
@@ -99,6 +101,10 @@ impl Machine {
 
     pub fn get_memory(&self) -> &Vec<u8> {
         &self.memory
+    }
+
+    pub fn get_cycle_count(&self) -> u64 {
+        self.cycle_count
     }
 
     pub fn read_byte(&self, address: u16) -> u8 {
