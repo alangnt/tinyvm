@@ -779,3 +779,147 @@ fn wrap_around_at_the_end_of_memory() {
     assert_eq!(result, Ok(ProgramStatus::Halted));
     assert_eq!(machine.get_output(), &vec![42]);
 }
+
+#[test]
+fn small_push_workflow() -> Result<(), EncodeError> {
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::HALT,
+    ];
+
+    let (machine, result) = run_helper(&instructions, 1000)?;
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(machine.read_byte(0x01FF), 1);
+    assert_eq!(machine.read_byte(0x01FE), 2);
+    assert_eq!(machine.read_byte(0x01FD), 3);
+
+    assert_eq!(machine.get_stack(), [1, 2, 3]);
+    assert_eq!(machine.get_sp(), 0xFC);
+
+    Ok(())
+}
+
+#[test]
+fn small_push_print_workflow() -> Result<(), EncodeError> {
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::PUSH(2),
+        Instruction::PUSH(3),
+        Instruction::PRINT,
+        Instruction::PUSH(4),
+        Instruction::HALT,
+    ];
+
+    let (machine, result) = run_helper(&instructions, 1000)?;
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(machine.read_byte(0x01FF), 1);
+    assert_eq!(machine.read_byte(0x01FE), 2);
+    assert_eq!(machine.read_byte(0x01FD), 4);
+
+    assert_eq!(machine.get_stack(), [1, 2, 4]);
+    assert_eq!(*machine.get_output(), [3]);
+    assert_eq!(machine.get_sp(), 0xFC);
+
+    Ok(())
+}
+
+#[test]
+fn first_store_workflow() -> Result<(), EncodeError> {
+    let mut machine = Machine::new();
+
+    machine.load(&[0x01, 0x2A, 0x08, 0x00, 0x02, 0x07, 0x00, 0x02, 0x0C, 0x00]);
+
+    let result = machine.run(1000);
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(machine.read_byte(0x0200), 0x2A);
+    assert_eq!(*machine.get_output(), [42]);
+
+    Ok(())
+}
+
+#[test]
+fn second_store_workflow() -> Result<(), EncodeError> {
+    let mut machine = Machine::new();
+
+    machine.load(&[0x01, 0x63, 0x08, 0x06, 0x06, 0x01, 0x00, 0x0C, 0x00]);
+
+    let result = machine.run(1000);
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(machine.read_byte(0x0606), 0x63);
+    assert_eq!(*machine.get_output(), [99]);
+
+    Ok(())
+}
+
+#[test]
+fn third_store_workflow() -> Result<(), EncodeError> {
+    let mut machine = Machine::new();
+
+    machine.load(&[0x01, 0x05, 0x01, 0x07, 0x08, 0xFF, 0x01, 0x0C, 0x00]);
+
+    let result = machine.run(1000);
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+
+    assert_eq!(machine.read_byte(0x01FF), 0x07);
+    assert_eq!(*machine.get_output(), [7]);
+
+    Ok(())
+}
+
+#[test]
+fn limit_push_workflow() -> Result<(), EncodeError> {
+    let instructions: Vec<Instruction> = vec![Instruction::PUSH(1); 255];
+
+    let (machine, result) = run_helper(&instructions, 1000)?;
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+    assert_eq!(machine.get_sp(), 0x00);
+
+    Ok(())
+}
+
+#[test]
+fn limit_push_workflow_stack_overflow() -> Result<(), EncodeError> {
+    let push_instructions: Vec<Instruction> = vec![Instruction::PUSH(1); 255];
+    let last_instructions: Vec<Instruction> = vec![Instruction::PUSH(1), Instruction::HALT];
+
+    let instructions: Vec<Instruction> = [push_instructions, last_instructions].concat();
+
+    let (_, result) = run_helper(&instructions, 1000)?;
+    assert_eq!(result, Err(MachineError::StackOverflow(0x07FE)));
+
+    Ok(())
+}
+
+#[test]
+fn dup_limit_push_workflow_stac_overflow() {
+    let mut machine = Machine::new();
+
+    let mut instructions: Vec<u8> = vec![0x01; 510]; // 255 PUSH 01
+    instructions.push(0x03);
+
+    machine.load(&instructions);
+
+    for _ in 0..255 {
+        let result = machine.step();
+        assert_eq!(result, Ok(ProgramStatus::Running));
+    }
+
+    let current_memory = machine.get_memory().clone();
+    let current_sp = machine.get_sp();
+    let current_pc = machine.get_pc();
+    let current_stack = machine.get_stack();
+
+    let result = machine.step();
+    assert_eq!(result, Err(MachineError::StackOverflow(0x07FE)));
+
+    assert_eq!(current_memory, machine.get_memory().clone());
+    assert_eq!(current_sp, machine.get_sp());
+    assert_eq!(current_pc, machine.get_pc());
+    assert_eq!(current_stack, machine.get_stack());
+}
