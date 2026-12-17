@@ -907,7 +907,7 @@ fn dup_limit_push_workflow_stac_overflow() {
 
     for _ in 0..255 {
         let result = machine.step();
-        assert_eq!(result, Ok(ProgramStatus::Running));
+        assert_eq!(result.map(|r| r.status), Ok(ProgramStatus::Running));
     }
 
     let current_memory = machine.get_memory().clone();
