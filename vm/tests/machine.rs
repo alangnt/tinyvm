@@ -969,6 +969,7 @@ fn untaken_jnz() {
 
     let result = machine.step();
     assert_eq!(result.map(|r| r.cycles), Ok(3));
+    assert_eq!(machine.get_pc(), 0x0608)
 }
 
 #[test]
