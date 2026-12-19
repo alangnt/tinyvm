@@ -923,3 +923,80 @@ fn dup_limit_push_workflow_stac_overflow() {
     assert_eq!(current_pc, machine.get_pc());
     assert_eq!(current_stack, machine.get_stack());
 }
+
+#[test]
+fn push_step() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<u8> = vec![0x01, 0x05];
+
+    machine.load(&instructions);
+
+    let result = machine.step();
+    assert_eq!(result.map(|r| r.cycles), Ok(2));
+
+    assert_eq!(machine.get_cycle_count(), 2);
+}
+
+#[test]
+fn taken_jnz() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<u8> = vec![0x01, 0x05, 0x0B, 0x00, 0x06, 0x00];
+
+    machine.load(&instructions);
+
+    let first_result = machine.step();
+    assert_eq!(first_result.map(|r| r.status), Ok(ProgramStatus::Running));
+
+    let second_result = machine.step();
+    assert_eq!(second_result.map(|r| r.cycles), Ok(4));
+
+    assert_eq!(machine.get_cycle_count(), 6);
+}
+
+#[test]
+fn untaken_jnz() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<u8> = vec![0x01, 0x00, 0x01, 0x00, 0x05, 0x0B, 0x00, 0x06, 0x00];
+
+    machine.load(&instructions);
+
+    for _ in 0..3 {
+        let _ = machine.step();
+    }
+
+    let result = machine.step();
+    assert_eq!(result.map(|r| r.cycles), Ok(3));
+}
+
+#[test]
+fn get_cycle_count() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<u8> = vec![0x0A, 0x06, 0x06, 0x01, 0x09, 0x0C, 0x00];
+
+    machine.load(&instructions);
+
+    let result = machine.run(1000);
+
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+    assert_eq!(*machine.get_output(), [9]);
+    assert_eq!(machine.get_cycle_count(), 7);
+}
+
+#[test]
+fn get_second_cycle_count() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<u8> = vec![0x09, 0x05, 0x06, 0x01, 0x01, 0x01, 0x07, 0x0C, 0x00];
+
+    machine.load(&instructions);
+
+    let result = machine.run(1000);
+
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+    assert_eq!(*machine.get_output(), [7]);
+    assert_eq!(machine.get_cycle_count(), 7);
+}
