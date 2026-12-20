@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["status","vm"]
+members = ["status", "tinyvm-cli","vm"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

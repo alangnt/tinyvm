@@ -12,3 +12,10 @@ version = "0.1.0"
 dependencies = [
  "status",
 ]
+
+[[package]]
+name = "tinyvm-cli"
+version = "0.1.0"
+dependencies = [
+ "tinyvm",
+]
