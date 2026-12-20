@@ -1001,3 +1001,27 @@ fn get_second_cycle_count() {
     assert_eq!(*machine.get_output(), [7]);
     assert_eq!(machine.get_cycle_count(), 7);
 }
+
+#[test]
+fn double_halt_properly_updates_program() {
+    let mut machine = Machine::new();
+
+    machine.load(&vec![0x00]);
+
+    let first_step_result = machine.step();
+    assert_eq!(
+        first_step_result.map(|r| r.status),
+        Ok(ProgramStatus::Halted)
+    );
+
+    let second_step_result = machine.step();
+    assert_eq!(
+        second_step_result.map(|r| r.status),
+        Ok(ProgramStatus::Halted)
+    );
+    assert_eq!(machine.get_pc(), 0x0600);
+
+    assert_eq!(machine.get_cycle_count(), 2);
+    assert_eq!(machine.get_step_count(), 2);
+    assert_eq!(machine.get_pc(), 0x0600);
+}

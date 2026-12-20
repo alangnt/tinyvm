@@ -159,7 +159,11 @@ impl Machine {
 
     pub fn step(&mut self) -> Result<StepResult, MachineError> {
         if self.has_halted {
-            return Ok(StepResult::new(ProgramStatus::Halted, 1));
+            let cycles = Opcode::HALT.info().cycles;
+
+            self.step_count += 1;
+            self.cycle_count += u64::from(cycles);
+            return Ok(StepResult::new(ProgramStatus::Halted, cycles));
         }
 
         let byte = self.read_byte(self.pc);
