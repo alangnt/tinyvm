@@ -1056,3 +1056,16 @@ fn double_halt_properly_updates_program() {
     assert_eq!(machine.get_step_count(), 2);
     assert_eq!(machine.get_pc(), 0x0600);
 }
+
+#[test]
+fn step_limit_report() {
+    let mut machine = Machine::new();
+
+    let instructions: Vec<u8> = vec![0x09, 0x00, 0x06];
+
+    machine.load(&instructions);
+
+    let result = machine.run(100);
+
+    assert_eq!(result, Err(MachineError::StepLimit(100)));
+}
