@@ -1,9 +1,10 @@
 use status::{Flag, Status};
 
-use crate::{MachineError, Opcode};
+use crate::{LoadError, MachineError, Opcode};
 
 pub const MEMORY_SIZE: usize = 65_536;
 pub const PROGRAM_START: u16 = 0x0600;
+pub const MAX_PROGRAM_SIZE: usize = 64_000;
 const STACK_BASE: u16 = 0x0100;
 const BRANCH_TAKEN_PENALTY: u8 = 0x01;
 
@@ -149,12 +150,18 @@ impl Machine {
         self.memory[usize::from(STACK_BASE.wrapping_add(u16::from(self.sp)))]
     }
 
-    pub fn load(&mut self, program: &[u8]) {
+    pub fn load(&mut self, program: &[u8]) -> Result<(), LoadError> {
+        if program.len() > MAX_PROGRAM_SIZE {
+            return Err(LoadError::ProgramTooLarge(program.len()));
+        }
+
         for (index, byte) in program.iter().enumerate() {
             self.write_byte(*byte, PROGRAM_START.wrapping_add(index as u16));
         }
 
         self.set_pc(PROGRAM_START);
+
+        Ok(())
     }
 
     pub fn step(&mut self) -> Result<StepResult, MachineError> {

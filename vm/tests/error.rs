@@ -1,4 +1,4 @@
-use tinyvm::MachineError;
+use tinyvm::{LoadError, MachineError};
 
 #[test]
 fn display_invalid_opcode() {
@@ -25,4 +25,13 @@ fn display_stack_underflow() {
 fn display_step_limit() {
     let error = MachineError::StepLimit(1000);
     assert_eq!(error.to_string(), "step limit of 1000 reached");
+}
+
+#[test]
+fn display_program_too_large() {
+    let error = LoadError::ProgramTooLarge(64_001);
+    assert_eq!(
+        error.to_string(),
+        "program too large: 64001 bytes (maximum 64000)"
+    );
 }

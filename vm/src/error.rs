@@ -1,5 +1,7 @@
 use std::{error::Error, fmt};
 
+use crate::MAX_PROGRAM_SIZE;
+
 #[derive(Debug, PartialEq)]
 pub enum MachineError {
     InvalidOpcode(u8, u16), // byte and address
@@ -32,3 +34,24 @@ impl fmt::Display for MachineError {
 }
 
 impl Error for MachineError {}
+
+#[derive(Debug, PartialEq)]
+pub enum LoadError {
+    ProgramTooLarge(usize),
+}
+
+impl fmt::Display for LoadError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match &self {
+            LoadError::ProgramTooLarge(byte_count) => {
+                write!(
+                    f,
+                    "program too large: {:?} bytes (maximum {:?})",
+                    byte_count, MAX_PROGRAM_SIZE
+                )
+            }
+        }
+    }
+}
+
+impl Error for LoadError {}

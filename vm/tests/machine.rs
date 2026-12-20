@@ -7,7 +7,8 @@ fn run_helper(
     let mut machine = Machine::new();
 
     let encode_result = encode(instructions)?;
-    machine.load(&encode_result);
+    let load_result = machine.load(&encode_result);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(limit);
 
@@ -20,7 +21,8 @@ fn run_on(
     limit: usize,
 ) -> Result<Result<ProgramStatus, MachineError>, EncodeError> {
     let encode_result = encode(instructions)?;
-    machine.load(&encode_result);
+    let load_result = machine.load(&encode_result);
+    assert_eq!(load_result, Ok(()));
 
     Ok(machine.run(limit))
 }
@@ -764,7 +766,8 @@ fn first_unknown_opcode() {
     let mut machine = Machine::new();
 
     // Load byte 0xFF
-    machine.load(&[0xFF]);
+    let load_result = machine.load(&[0xFF]);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
     assert_eq!(result, Err(MachineError::InvalidOpcode(0xFF, 0x0600)));
@@ -775,7 +778,8 @@ fn second_unknown_opcode() {
     let mut machine = Machine::new();
 
     // Load byte 0x0D
-    machine.load(&[0x0D]);
+    let load_result = machine.load(&[0x0D]);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
     assert_eq!(result, Err(MachineError::InvalidOpcode(0x0D, 0x0600)));
@@ -785,7 +789,8 @@ fn second_unknown_opcode() {
 fn jump_into_untouched_memory() {
     let mut machine = Machine::new();
 
-    machine.load(&[0x09, 0x00, 0x07]);
+    let load_result = machine.load(&[0x09, 0x00, 0x07]);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
 
@@ -862,7 +867,8 @@ fn small_push_print_workflow() -> Result<(), EncodeError> {
 fn first_store_workflow() -> Result<(), EncodeError> {
     let mut machine = Machine::new();
 
-    machine.load(&[0x01, 0x2A, 0x08, 0x00, 0x02, 0x07, 0x00, 0x02, 0x0C, 0x00]);
+    let load_result = machine.load(&[0x01, 0x2A, 0x08, 0x00, 0x02, 0x07, 0x00, 0x02, 0x0C, 0x00]);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
     assert_eq!(result, Ok(ProgramStatus::Halted));
@@ -877,7 +883,8 @@ fn first_store_workflow() -> Result<(), EncodeError> {
 fn second_store_workflow() -> Result<(), EncodeError> {
     let mut machine = Machine::new();
 
-    machine.load(&[0x01, 0x63, 0x08, 0x06, 0x06, 0x01, 0x00, 0x0C, 0x00]);
+    let load_result = machine.load(&[0x01, 0x63, 0x08, 0x06, 0x06, 0x01, 0x00, 0x0C, 0x00]);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
     assert_eq!(result, Ok(ProgramStatus::Halted));
@@ -892,7 +899,8 @@ fn second_store_workflow() -> Result<(), EncodeError> {
 fn third_store_workflow() -> Result<(), EncodeError> {
     let mut machine = Machine::new();
 
-    machine.load(&[0x01, 0x05, 0x01, 0x07, 0x08, 0xFF, 0x01, 0x0C, 0x00]);
+    let load_result = machine.load(&[0x01, 0x05, 0x01, 0x07, 0x08, 0xFF, 0x01, 0x0C, 0x00]);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
     assert_eq!(result, Ok(ProgramStatus::Halted));
@@ -934,7 +942,8 @@ fn dup_limit_push_workflow_stac_overflow() {
     let mut instructions: Vec<u8> = vec![0x01; 510]; // 255 PUSH 01
     instructions.push(0x03);
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     for _ in 0..255 {
         let result = machine.step();
@@ -961,7 +970,8 @@ fn push_step() {
 
     let instructions: Vec<u8> = vec![0x01, 0x05];
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.step();
     assert_eq!(result.map(|r| r.cycles), Ok(2));
@@ -975,7 +985,8 @@ fn taken_jnz() {
 
     let instructions: Vec<u8> = vec![0x01, 0x05, 0x0B, 0x00, 0x06, 0x00];
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     let first_result = machine.step();
     assert_eq!(first_result.map(|r| r.status), Ok(ProgramStatus::Running));
@@ -992,7 +1003,8 @@ fn untaken_jnz() {
 
     let instructions: Vec<u8> = vec![0x01, 0x00, 0x01, 0x00, 0x05, 0x0B, 0x00, 0x06, 0x00];
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     for _ in 0..3 {
         let _ = machine.step();
@@ -1009,7 +1021,8 @@ fn get_cycle_count() {
 
     let instructions: Vec<u8> = vec![0x0A, 0x06, 0x06, 0x01, 0x09, 0x0C, 0x00];
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
 
@@ -1024,7 +1037,8 @@ fn get_second_cycle_count() {
 
     let instructions: Vec<u8> = vec![0x09, 0x05, 0x06, 0x01, 0x01, 0x01, 0x07, 0x0C, 0x00];
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(1000);
 
@@ -1037,7 +1051,8 @@ fn get_second_cycle_count() {
 fn double_halt_properly_updates_program() {
     let mut machine = Machine::new();
 
-    machine.load(&[0x00]);
+    let load_result = machine.load(&[0x00]);
+    assert_eq!(load_result, Ok(()));
 
     let first_step_result = machine.step();
     assert_eq!(
@@ -1063,7 +1078,8 @@ fn step_limit_report() {
 
     let instructions: Vec<u8> = vec![0x09, 0x00, 0x06];
 
-    machine.load(&instructions);
+    let load_result = machine.load(&instructions);
+    assert_eq!(load_result, Ok(()));
 
     let result = machine.run(100);
 

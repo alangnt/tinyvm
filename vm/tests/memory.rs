@@ -44,7 +44,8 @@ fn set_pc() {
 fn load() {
     let mut machine = Machine::new();
 
-    machine.load(&[0xAA, 0xBB]);
+    let load_result = machine.load(&[0xAA, 0xBB]);
+    assert_eq!(load_result, Ok(()));
 
     assert_eq!(machine.read_byte(0x0600), 0xAA);
     assert_eq!(machine.read_byte(0x0601), 0xBB);

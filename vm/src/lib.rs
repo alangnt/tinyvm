@@ -5,7 +5,9 @@ mod machine;
 mod opcode;
 
 pub use encoder::{EncodeError, encode};
-pub use error::MachineError;
+pub use error::{LoadError, MachineError};
 pub use instruction::Instruction;
-pub use machine::{MEMORY_SIZE, Machine, PROGRAM_START, ProgramStatus, StepResult};
+pub use machine::{
+    MAX_PROGRAM_SIZE, MEMORY_SIZE, Machine, PROGRAM_START, ProgramStatus, StepResult,
+};
 pub use opcode::{OPCODE_TABLE, Opcode, OpcodeInfo};
