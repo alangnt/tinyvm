@@ -1006,7 +1006,7 @@ fn get_second_cycle_count() {
 fn double_halt_properly_updates_program() {
     let mut machine = Machine::new();
 
-    machine.load(&vec![0x00]);
+    machine.load(&[0x00]);
 
     let first_step_result = machine.step();
     assert_eq!(
