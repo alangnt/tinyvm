@@ -259,6 +259,29 @@ fn swap_bytes() -> Result<(), EncodeError> {
 }
 
 #[test]
+fn swap_bytes_with_two_prints() -> Result<(), EncodeError> {
+    // Run a few instructions
+    let instructions: Vec<Instruction> = vec![
+        Instruction::PUSH(1),
+        Instruction::PUSH(2),
+        Instruction::SWAP,
+        Instruction::PRINT,
+        Instruction::PRINT,
+        Instruction::HALT,
+    ];
+
+    let (machine, result) = run_helper(&instructions, 1000)?;
+
+    assert_eq!(result, Ok(ProgramStatus::Halted));
+
+    assert!(machine.get_stack().is_empty());
+    assert_eq!(*machine.get_output(), vec![1, 2]);
+    assert_eq!(machine.get_pc(), 0x0607);
+
+    Ok(())
+}
+
+#[test]
 fn stack_underflow_on_swap_empty_stack() -> Result<(), EncodeError> {
     let instructions: Vec<Instruction> = vec![Instruction::SWAP, Instruction::HALT];
 
@@ -487,6 +510,7 @@ fn check_flags_after_add_stack_overflow() -> Result<(), EncodeError> {
 
     // After ADD, Z and C should be set
     assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
+    assert_eq!(machine.get_stack(), vec![0]);
 
     Ok(())
 }
@@ -497,6 +521,7 @@ fn check_flags_after_small_add() -> Result<(), EncodeError> {
         Instruction::PUSH(2),
         Instruction::PUSH(3),
         Instruction::ADD,
+        Instruction::PRINT,
         Instruction::HALT,
     ];
 
@@ -505,6 +530,7 @@ fn check_flags_after_small_add() -> Result<(), EncodeError> {
 
     // After ADD, status remains unchanged
     assert_eq!(format!("{}", machine.get_status()), "nv-bdizc");
+    assert_eq!(*machine.get_output(), [5]);
 
     Ok(())
 }
@@ -569,6 +595,7 @@ fn check_flags_after_sub_below_zero() -> Result<(), EncodeError> {
 
     // After SUB, only N should be set
     assert_eq!(format!("{}", machine.get_status()), "Nv-bdizc");
+    assert_eq!(machine.get_stack(), vec![0xFF]);
 
     Ok(())
 }
