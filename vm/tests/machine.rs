@@ -648,6 +648,9 @@ fn countdown_instructions() -> Result<(), EncodeError> {
     assert_eq!(machine.get_step_count(), 27);
     assert_eq!(machine.get_cycle_count(), 52);
     assert_eq!(machine.get_pc(), 0x060A);
+    assert_eq!(machine.get_sp(), 0xFE);
+    assert_eq!(machine.read_byte(0x01FF), 0x00);
+    assert_eq!(format!("{}", machine.get_status()), "nv-bdiZC");
 
     Ok(())
 }
