@@ -75,6 +75,6 @@ fn load_program_over_limit() {
     );
 
     // Check that memory hasn't been touched
-    assert_eq!(machine.get_memory().clone(), memory_before_load);
+    assert_eq!(*machine.get_memory(), memory_before_load);
     assert_eq!(machine.get_pc(), 0);
 }
