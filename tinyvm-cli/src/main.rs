@@ -207,7 +207,7 @@ fn run(arguments: &[String]) -> Result<(), CliError> {
         .map(|byte| byte.to_string())
         .collect();
 
-    println!("Output: {}", output.join(" "));
+    println!("{}", output.join(" "));
 
     if stats {
         println!(
