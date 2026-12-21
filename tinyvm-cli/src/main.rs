@@ -1,9 +1,36 @@
+use std::{error::Error, fmt};
+use tinyvm::{LoadError, MachineError};
+
 const DEFAULT_LIMIT: usize = 1_000_000;
 
 #[derive(Debug, PartialEq)]
 enum CliError {
-    Usage(String),
+    FileUnreadable(String),  // file can't be read
+    Load(LoadError),         // program too large
+    Usage(String),           // bad argument or bad hex
+    Execution(MachineError), // VM stopped with an error
 }
+
+impl fmt::Display for CliError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match &self {
+            CliError::FileUnreadable(file) => {
+                write!(f, "file can't be read: {}", file)
+            }
+            CliError::Load(load_error) => {
+                write!(f, "{}", load_error)
+            }
+            CliError::Usage(arg) => {
+                write!(f, "invalid argument or hex at: {}", arg)
+            }
+            CliError::Execution(machine_error) => {
+                write!(f, "program stopped: {}", machine_error)
+            }
+        }
+    }
+}
+
+impl Error for CliError {}
 
 #[derive(Debug, PartialEq)]
 enum InputSource {
@@ -25,6 +52,15 @@ impl Config {
             limit,
             stats,
         }
+    }
+}
+
+fn exit_code(cli_error: CliError) -> u8 {
+    match cli_error {
+        CliError::FileUnreadable(_) => 1,
+        CliError::Load(_) => 1,
+        CliError::Usage(_) => 2,
+        CliError::Execution(_) => 3,
     }
 }
 
@@ -128,6 +164,8 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    use std::process::exit;
+
     use super::*;
 
     #[test]
@@ -338,6 +376,36 @@ mod tests {
         assert_eq!(
             bytes,
             Err(CliError::Usage(String::from("invalid hex byte: +1")))
+        );
+    }
+
+    #[test]
+    fn display_file_unreadable() {
+        let error = CliError::FileUnreadable(String::from("file.bin"));
+        assert_eq!(error.to_string(), "file can't be read: file.bin");
+    }
+
+    #[test]
+    fn display_load() {
+        let error = CliError::Load(LoadError::ProgramTooLarge(125_000));
+        assert_eq!(
+            error.to_string(),
+            "program too large: 125000 bytes (maximum 64000)"
+        );
+    }
+
+    #[test]
+    fn display_usage() {
+        let error = CliError::Usage(String::from("zz"));
+        assert_eq!(error.to_string(), "invalid argument or hex at: zz");
+    }
+
+    #[test]
+    fn display_file_execution() {
+        let error = CliError::Execution(MachineError::StepLimit(1000));
+        assert_eq!(
+            error.to_string(),
+            "program stopped: step limit of 1000 reached"
         );
     }
 }
