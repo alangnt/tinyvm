@@ -13,7 +13,29 @@ fn run_cli(args: &[&str]) -> Result<(Option<i32>, String, String), std::io::Erro
 }
 
 #[test]
-fn test_cli_output() -> Result<(), std::io::Error> {
+fn test_cli_countdown_file() -> Result<(), std::io::Error> {
+    let (output_code, stdout, stderr) = run_cli(&["../programs/countdown.bin", "--stats"])?;
+
+    assert_eq!(output_code, Some(0));
+    assert_eq!(stdout, "5 4 3 2 1\n");
+    assert_eq!(stderr, "steps: 27, cycles: 52\n");
+
+    Ok(())
+}
+
+#[test]
+fn test_cli_multiply_file() -> Result<(), std::io::Error> {
+    let (output_code, stdout, stderr) = run_cli(&["../programs/multiply.bin", "--stats"])?;
+
+    assert_eq!(output_code, Some(0));
+    assert_eq!(stdout, "10\n");
+    assert_eq!(stderr, "steps: 42, cycles: 82\n");
+
+    Ok(())
+}
+
+#[test]
+fn test_cli_hex() -> Result<(), std::io::Error> {
     let (output_code, stdout, stderr) = run_cli(&["--hex", "01 2A 0C 00"])?;
 
     assert_eq!(output_code, Some(0));
