@@ -141,6 +141,24 @@ mod tests {
     }
 
     #[test]
+    fn build_config_negative_limit_of_zero() {
+        let config = parse_args(&[
+            String::from("file.bin"),
+            String::from("--limit"),
+            String::from("0"),
+        ]);
+
+        assert_eq!(
+            config,
+            Ok(Config::new(
+                InputSource::File(String::from("file.bin")),
+                0,
+                false
+            ))
+        );
+    }
+
+    #[test]
     fn build_config_stats() {
         let config = parse_args(&[String::from("--stats"), String::from("file.bin")]);
 
@@ -202,6 +220,48 @@ mod tests {
         assert_eq!(
             config,
             Err(CliError::Usage(String::from("there can only be one input")))
+        );
+    }
+
+    #[test]
+    fn build_config_unknown_option() {
+        let config = parse_args(&[String::from("--foo"), String::from("file.bin")]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from("unknown option: --foo")))
+        );
+    }
+
+    #[test]
+    fn build_config_limit_must_be_number() {
+        let config = parse_args(&[
+            String::from("file.bin"),
+            String::from("--limit"),
+            String::from("abc"),
+        ]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from(
+                "limit must be a positive number"
+            )))
+        );
+    }
+
+    #[test]
+    fn build_config_negative_limit() {
+        let config = parse_args(&[
+            String::from("file.bin"),
+            String::from("--limit"),
+            String::from("-5"),
+        ]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from(
+                "limit must be a positive number"
+            )))
         );
     }
 }
