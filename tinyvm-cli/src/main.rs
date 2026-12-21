@@ -1,20 +1,18 @@
-use crate::InputSource::Hex;
-
 const DEFAULT_LIMIT: usize = 1_000_000;
 
 #[derive(Debug, PartialEq)]
-enum CliError {
+pub enum CliError {
     Usage(String),
 }
 
 #[derive(Debug, PartialEq)]
-enum InputSource {
+pub enum InputSource {
     File(String),
     Hex(String),
 }
 
 #[derive(Debug, PartialEq)]
-struct Config {
+pub struct Config {
     input: InputSource,
     limit: usize,
     stats: bool,
@@ -30,7 +28,7 @@ impl Config {
     }
 }
 
-fn parse_args(args: &[String]) -> Result<Config, CliError> {
+pub fn parse_args(args: &[String]) -> Result<Config, CliError> {
     let mut input: Option<InputSource> = None;
     let mut limit: usize = DEFAULT_LIMIT;
     let mut stats: bool = false;
@@ -41,18 +39,26 @@ fn parse_args(args: &[String]) -> Result<Config, CliError> {
 
         match arg.as_str() {
             "--hex" => {
-                input = match args.get(index + 1).clone() {
-                    None => None,
-                    Some(source) => Some(InputSource::Hex(String::from(source))),
+                match args.get(index + 1) {
+                    None => {
+                        return Err(CliError::Usage(String::from("missing value for --hex")));
+                    }
+                    Some(source) => {
+                        if input.is_none() {
+                            input = Some(InputSource::Hex(String::from(source)));
+                        } else {
+                            return Err(CliError::Usage(String::from(
+                                "there can only be one input",
+                            )));
+                        }
+                    }
                 };
                 index += 2;
             }
             "--limit" => {
-                match args.get(index + 1).clone() {
+                match args.get(index + 1) {
                     None => {
-                        return Err(CliError::Usage(String::from(
-                            "limit must be followed by a value",
-                        )));
+                        return Err(CliError::Usage(String::from("missing value for --limit")));
                     }
                     Some(source) => match source.parse::<usize>() {
                         Ok(value) => limit = value,
@@ -74,12 +80,13 @@ fn parse_args(args: &[String]) -> Result<Config, CliError> {
                     let error_message = format!("unknown option: {}", value);
                     return Err(CliError::Usage(error_message));
                 } else {
-                    if input == None {
+                    if input.is_none() {
                         input = Some(InputSource::File(String::from(value)));
                     } else {
                         return Err(CliError::Usage(String::from("there can only be one input")));
                     }
                 }
+                index += 1;
             }
         }
     }
@@ -95,4 +102,106 @@ fn parse_args(args: &[String]) -> Result<Config, CliError> {
 
 fn main() {
     println!("Hello, world!");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn build_config_hex() {
+        let config = parse_args(&[String::from("--hex"), String::from("01 00")]);
+
+        assert_eq!(
+            config,
+            Ok(Config::new(
+                InputSource::Hex(String::from("01 00")),
+                DEFAULT_LIMIT,
+                false
+            ))
+        );
+    }
+
+    #[test]
+    fn build_config_limit() {
+        let config = parse_args(&[
+            String::from("--limit"),
+            String::from("5"),
+            String::from("file.bin"),
+        ]);
+
+        assert_eq!(
+            config,
+            Ok(Config::new(
+                InputSource::File(String::from("file.bin")),
+                5,
+                false
+            ))
+        );
+    }
+
+    #[test]
+    fn build_config_stats() {
+        let config = parse_args(&[String::from("--stats"), String::from("file.bin")]);
+
+        assert_eq!(
+            config,
+            Ok(Config::new(
+                InputSource::File(String::from("file.bin")),
+                DEFAULT_LIMIT,
+                true
+            ))
+        );
+    }
+
+    #[test]
+    fn build_config_no_arguments() {
+        let config = parse_args(&[]);
+
+        assert_eq!(config, Err(CliError::Usage(String::from("missing source"))));
+    }
+
+    #[test]
+    fn build_config_no_hex_value() {
+        let config = parse_args(&[String::from("--hex")]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from("missing value for --hex")))
+        );
+    }
+
+    #[test]
+    fn build_config_no_limit_value() {
+        let config = parse_args(&[String::from("file.bin"), String::from("--limit")]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from("missing value for --limit")))
+        );
+    }
+
+    #[test]
+    fn build_config_two_files_of_same_type() {
+        let config = parse_args(&[String::from("a.bin"), String::from("b.bin")]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from("there can only be one input")))
+        );
+    }
+
+    #[test]
+    fn build_config_two_types_of_files() {
+        let config = parse_args(&[
+            String::from("file.bin"),
+            String::from("--hex"),
+            String::from("01 00"),
+        ]);
+
+        assert_eq!(
+            config,
+            Err(CliError::Usage(String::from("there can only be one input")))
+        );
+    }
 }
