@@ -21,7 +21,7 @@ impl fmt::Display for CliError {
                 write!(f, "{}", load_error)
             }
             CliError::Usage(arg) => {
-                write!(f, "invalid argument or hex at: {}", arg)
+                write!(f, "{}", arg)
             }
             CliError::Execution(machine_error) => {
                 write!(f, "program stopped: {}", machine_error)
@@ -463,7 +463,7 @@ mod tests {
     #[test]
     fn display_usage() {
         let error = CliError::Usage(String::from("zz"));
-        assert_eq!(error.to_string(), "invalid argument or hex at: zz");
+        assert_eq!(error.to_string(), "zz");
     }
 
     #[test]
