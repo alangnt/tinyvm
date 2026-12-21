@@ -1,4 +1,4 @@
-use std::{env, error::Error, fmt};
+use std::{env, error::Error, fmt, process::ExitCode};
 use tinyvm::{LoadError, Machine, MachineError};
 
 const DEFAULT_LIMIT: usize = 1_000_000;
@@ -219,11 +219,15 @@ fn run(arguments: &[String]) -> Result<(), CliError> {
     Ok(())
 }
 
-fn main() {
+fn main() -> ExitCode {
     let arguments: Vec<String> = env::args().skip(1).collect();
-    let run_result = run(&arguments);
-
-    println!("Hello, world!");
+    match run(&arguments) {
+        Err(cli_error) => {
+            eprintln!("error: {}", cli_error);
+            return ExitCode::from(exit_code(cli_error));
+        }
+        Ok(()) => return ExitCode::SUCCESS,
+    };
 }
 
 #[cfg(test)]
