@@ -408,4 +408,28 @@ mod tests {
             "program stopped: step limit of 1000 reached"
         );
     }
+
+    #[test]
+    fn exit_code_file_unreadable() {
+        let exit_code_value = exit_code(CliError::FileUnreadable(String::from("file.bin")));
+        assert_eq!(exit_code_value, 1);
+    }
+
+    #[test]
+    fn exit_code_load() {
+        let exit_code_value = exit_code(CliError::Load(LoadError::ProgramTooLarge(125_000)));
+        assert_eq!(exit_code_value, 1);
+    }
+
+    #[test]
+    fn exit_code_usage() {
+        let exit_code_value = exit_code(CliError::Usage(String::from("zz")));
+        assert_eq!(exit_code_value, 2);
+    }
+
+    #[test]
+    fn exit_code_execution() {
+        let exit_code_value = exit_code(CliError::Execution(MachineError::StepLimit(1000)));
+        assert_eq!(exit_code_value, 3);
+    }
 }
