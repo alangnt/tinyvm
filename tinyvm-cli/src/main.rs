@@ -1,3 +1,5 @@
+use std::fmt::format;
+
 const DEFAULT_LIMIT: usize = 1_000_000;
 
 #[derive(Debug, PartialEq)]
@@ -26,6 +28,28 @@ impl Config {
             stats,
         }
     }
+}
+
+pub fn parse_hex(hex: String) -> Result<Vec<u8>, CliError> {
+    let mut bytes: Vec<u8> = vec![];
+
+    let pieces: Vec<&str> = hex.split_whitespace().collect();
+    for byte in pieces {
+        if byte.len() != 2 {
+            let err_message = format!("invalid hex byte: {}", byte);
+            return Err(CliError::Usage(err_message));
+        }
+
+        match u8::from_str_radix(byte, 16) {
+            Err(_) => {
+                let err_message = format!("invalid hex byte: {}", byte);
+                return Err(CliError::Usage(err_message));
+            }
+            Ok(byte_value) => bytes.push(byte_value),
+        }
+    }
+
+    Ok(bytes)
 }
 
 pub fn parse_args(args: &[String]) -> Result<Config, CliError> {
