@@ -177,18 +177,10 @@ fn parse_args(args: &[String]) -> Result<Config, CliError> {
 
 fn run_program(config: Config) -> Result<RunOutput, CliError> {
     let bytes = match config.input {
-        InputSource::File(source) => match std::fs::read(&source) {
-            Err(_) => {
-                return Err(CliError::FileUnreadable(source));
-            }
-            Ok(path_bytes) => path_bytes,
-        },
-        InputSource::Hex(source) => match parse_hex(&source) {
-            Err(_) => {
-                return Err(CliError::Usage(source));
-            }
-            Ok(hex_bytes) => hex_bytes,
-        },
+        InputSource::File(source) => {
+            std::fs::read(&source).map_err(|_| CliError::FileUnreadable(source))?
+        }
+        InputSource::Hex(source) => parse_hex(&source)?,
     };
 
     let mut machine = Machine::new();
@@ -480,7 +472,7 @@ mod tests {
     fn run_program_hex() -> Result<(), CliError> {
         let config = parse_args(&[String::from("--hex"), String::from("01 2A 0C 00")])?;
 
-        let run_output = run_program(config).expect("this program should not return an error");
+        let run_output = run_program(config)?;
 
         assert_eq!(run_output.output, [42]);
 
@@ -517,12 +509,15 @@ mod tests {
     }
 
     #[test]
-    fn run_program_hex_path_not_existing() -> Result<(), CliError> {
+    fn run_program_hex_invalid() -> Result<(), CliError> {
         let config = parse_args(&[String::from("--hex"), String::from("zz")])?;
 
         let run_output = run_program(config);
 
-        assert_eq!(run_output, Err(CliError::Usage(String::from("zz"))));
+        assert_eq!(
+            run_output,
+            Err(CliError::Usage(String::from("invalid hex byte: zz")))
+        );
 
         Ok(())
     }
