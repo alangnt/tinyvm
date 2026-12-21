@@ -1,20 +1,18 @@
-use std::fmt::format;
-
 const DEFAULT_LIMIT: usize = 1_000_000;
 
 #[derive(Debug, PartialEq)]
-pub enum CliError {
+enum CliError {
     Usage(String),
 }
 
 #[derive(Debug, PartialEq)]
-pub enum InputSource {
+enum InputSource {
     File(String),
     Hex(String),
 }
 
 #[derive(Debug, PartialEq)]
-pub struct Config {
+struct Config {
     input: InputSource,
     limit: usize,
     stats: bool,
@@ -30,7 +28,7 @@ impl Config {
     }
 }
 
-pub fn parse_hex(hex: String) -> Result<Vec<u8>, CliError> {
+fn parse_hex(hex: String) -> Result<Vec<u8>, CliError> {
     let mut bytes: Vec<u8> = vec![];
 
     let pieces: Vec<&str> = hex.split_whitespace().collect();
@@ -52,7 +50,7 @@ pub fn parse_hex(hex: String) -> Result<Vec<u8>, CliError> {
     Ok(bytes)
 }
 
-pub fn parse_args(args: &[String]) -> Result<Config, CliError> {
+fn parse_args(args: &[String]) -> Result<Config, CliError> {
     let mut input: Option<InputSource> = None;
     let mut limit: usize = DEFAULT_LIMIT;
     let mut stats: bool = false;
