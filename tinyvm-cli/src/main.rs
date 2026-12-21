@@ -224,10 +224,10 @@ fn main() -> ExitCode {
     match run(&arguments) {
         Err(cli_error) => {
             eprintln!("error: {}", cli_error);
-            return ExitCode::from(exit_code(cli_error));
+            ExitCode::from(exit_code(cli_error))
         }
-        Ok(()) => return ExitCode::SUCCESS,
-    };
+        Ok(()) => ExitCode::SUCCESS,
+    }
 }
 
 #[cfg(test)]
