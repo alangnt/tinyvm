@@ -1,5 +1,5 @@
 use std::{error::Error, fmt};
-use tinyvm::{LoadError, MachineError};
+use tinyvm::{LoadError, Machine, MachineError};
 
 const DEFAULT_LIMIT: usize = 1_000_000;
 
@@ -36,6 +36,23 @@ impl Error for CliError {}
 enum InputSource {
     File(String),
     Hex(String),
+}
+
+#[derive(Debug, PartialEq)]
+struct RunOutput {
+    output: Vec<u8>,
+    step_count: usize,
+    cycle_count: u64,
+}
+
+impl RunOutput {
+    pub fn new(output: Vec<u8>, step_count: usize, cycle_count: u64) -> Self {
+        Self {
+            output,
+            step_count,
+            cycle_count,
+        }
+    }
 }
 
 #[derive(Debug, PartialEq)]
@@ -158,14 +175,40 @@ fn parse_args(args: &[String]) -> Result<Config, CliError> {
     }
 }
 
+fn run_program(config: Config) -> Result<RunOutput, CliError> {
+    let bytes = match config.input {
+        InputSource::File(source) => match std::fs::read(&source) {
+            Err(_) => {
+                return Err(CliError::FileUnreadable(source));
+            }
+            Ok(path_bytes) => path_bytes,
+        },
+        InputSource::Hex(source) => match parse_hex(&source) {
+            Err(_) => {
+                return Err(CliError::FileUnreadable(source));
+            }
+            Ok(hex_bytes) => hex_bytes,
+        },
+    };
+
+    let mut machine = Machine::new();
+
+    let _ = machine.load(&bytes).map_err(CliError::Load)?;
+    let _ = machine.run(config.limit).map_err(CliError::Execution)?;
+
+    let output = machine.get_output().clone();
+    let step_count = machine.get_step_count();
+    let cycle_count = machine.get_cycle_count();
+
+    Ok(RunOutput::new(output, step_count, cycle_count))
+}
+
 fn main() {
     println!("Hello, world!");
 }
 
 #[cfg(test)]
 mod tests {
-    use std::process::exit;
-
     use super::*;
 
     #[test]
