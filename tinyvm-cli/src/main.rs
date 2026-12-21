@@ -480,7 +480,7 @@ mod tests {
     }
 
     #[test]
-    fn run_program_hex_stack_overflow() -> Result<(), CliError> {
+    fn run_program_hex_stack_underflow() -> Result<(), CliError> {
         let config = parse_args(&[String::from("--hex"), String::from("02")])?;
 
         let run_output = run_program(config);
