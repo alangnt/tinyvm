@@ -475,4 +475,54 @@ mod tests {
         let exit_code_value = exit_code(CliError::Execution(MachineError::StepLimit(1000)));
         assert_eq!(exit_code_value, 3);
     }
+
+    #[test]
+    fn run_program_hex() {
+        let config = parse_args(&[String::from("--hex"), String::from("01 2A 0C 00")])
+            .expect("this config should not return an error");
+
+        let run_output = run_program(config).expect("this program should not return an error");
+
+        assert_eq!(run_output.output, [42]);
+    }
+
+    #[test]
+    fn run_program_hex_stack_overflow() {
+        let config = parse_args(&[String::from("--hex"), String::from("02")])
+            .expect("this config should not return an error");
+
+        let run_output = run_program(config);
+
+        assert_eq!(
+            run_output,
+            Err(CliError::Execution(MachineError::StackUnderflow(0x0600)))
+        );
+    }
+
+    #[test]
+    fn run_program_hex_step_limit() {
+        let mut config = parse_args(&[String::from("--hex"), String::from("09 00 06")])
+            .expect("this config should not return an error");
+        config.limit = 50;
+
+        let run_output = run_program(config);
+
+        assert_eq!(
+            run_output,
+            Err(CliError::Execution(MachineError::StepLimit(50)))
+        );
+    }
+
+    #[test]
+    fn run_program_hex_path_not_existing() {
+        let config = parse_args(&[String::from("--hex"), String::from("zz")])
+            .expect("this config should not return an error");
+
+        let run_output = run_program(config);
+
+        assert_eq!(
+            run_output,
+            Err(CliError::FileUnreadable(String::from("zz")))
+        );
+    }
 }
