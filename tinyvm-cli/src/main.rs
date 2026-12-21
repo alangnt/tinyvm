@@ -286,4 +286,48 @@ mod tests {
             )))
         );
     }
+
+    #[test]
+    fn parse_hex_into_bytes() {
+        let bytes = parse_hex(String::from("01 2A 0C 00"));
+
+        assert_eq!(bytes, Ok(vec![0x01, 0x2A, 0x0C, 0x00]));
+    }
+
+    #[test]
+    fn parse_hex_empty_string() {
+        let bytes = parse_hex(String::from(""));
+
+        assert_eq!(bytes, Ok(vec![]));
+    }
+
+    #[test]
+    fn parse_hex_not_byte() {
+        let bytes = parse_hex(String::from("zz"));
+
+        assert_eq!(
+            bytes,
+            Err(CliError::Usage(String::from("invalid hex byte: zz")))
+        );
+    }
+
+    #[test]
+    fn parse_hex_one_digit() {
+        let bytes = parse_hex(String::from("1"));
+
+        assert_eq!(
+            bytes,
+            Err(CliError::Usage(String::from("invalid hex byte: 1")))
+        );
+    }
+
+    #[test]
+    fn parse_hex_too_many_digits() {
+        let bytes = parse_hex(String::from("012A"));
+
+        assert_eq!(
+            bytes,
+            Err(CliError::Usage(String::from("invalid hex byte: 012A")))
+        );
+    }
 }
