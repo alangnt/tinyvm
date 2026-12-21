@@ -1,4 +1,4 @@
-use std::{error::Error, fmt};
+use std::{env, error::Error, fmt};
 use tinyvm::{LoadError, Machine, MachineError};
 
 const DEFAULT_LIMIT: usize = 1_000_000;
@@ -195,7 +195,34 @@ fn run_program(config: Config) -> Result<RunOutput, CliError> {
     Ok(RunOutput::new(output, step_count, cycle_count))
 }
 
+fn run(arguments: &[String]) -> Result<(), CliError> {
+    let config: Config = parse_args(arguments)?;
+    let stats: bool = config.stats;
+
+    let run_result: RunOutput = run_program(config)?;
+
+    let output: Vec<String> = run_result
+        .output
+        .iter()
+        .map(|byte| byte.to_string())
+        .collect();
+
+    println!("Output: {}", output.join(" "));
+
+    if stats {
+        println!(
+            "steps: {}, cycles: {}",
+            run_result.step_count, run_result.cycle_count
+        );
+    }
+
+    Ok(())
+}
+
 fn main() {
+    let arguments: Vec<String> = env::args().skip(1).collect();
+    let run_result = run(&arguments);
+
     println!("Hello, world!");
 }
 
