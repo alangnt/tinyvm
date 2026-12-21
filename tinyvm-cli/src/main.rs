@@ -210,7 +210,7 @@ fn run(arguments: &[String]) -> Result<(), CliError> {
     println!("{}", output.join(" "));
 
     if stats {
-        println!(
+        eprintln!(
             "steps: {}, cycles: {}",
             run_result.step_count, run_result.cycle_count
         );
