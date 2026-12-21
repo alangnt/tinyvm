@@ -185,7 +185,7 @@ fn run_program(config: Config) -> Result<RunOutput, CliError> {
         },
         InputSource::Hex(source) => match parse_hex(&source) {
             Err(_) => {
-                return Err(CliError::FileUnreadable(source));
+                return Err(CliError::Usage(source));
             }
             Ok(hex_bytes) => hex_bytes,
         },
@@ -193,8 +193,8 @@ fn run_program(config: Config) -> Result<RunOutput, CliError> {
 
     let mut machine = Machine::new();
 
-    let _ = machine.load(&bytes).map_err(CliError::Load)?;
-    let _ = machine.run(config.limit).map_err(CliError::Execution)?;
+    machine.load(&bytes).map_err(CliError::Load)?;
+    machine.run(config.limit).map_err(CliError::Execution)?;
 
     let output = machine.get_output().clone();
     let step_count = machine.get_step_count();
@@ -477,19 +477,19 @@ mod tests {
     }
 
     #[test]
-    fn run_program_hex() {
-        let config = parse_args(&[String::from("--hex"), String::from("01 2A 0C 00")])
-            .expect("this config should not return an error");
+    fn run_program_hex() -> Result<(), CliError> {
+        let config = parse_args(&[String::from("--hex"), String::from("01 2A 0C 00")])?;
 
         let run_output = run_program(config).expect("this program should not return an error");
 
         assert_eq!(run_output.output, [42]);
+
+        Ok(())
     }
 
     #[test]
-    fn run_program_hex_stack_overflow() {
-        let config = parse_args(&[String::from("--hex"), String::from("02")])
-            .expect("this config should not return an error");
+    fn run_program_hex_stack_overflow() -> Result<(), CliError> {
+        let config = parse_args(&[String::from("--hex"), String::from("02")])?;
 
         let run_output = run_program(config);
 
@@ -497,12 +497,13 @@ mod tests {
             run_output,
             Err(CliError::Execution(MachineError::StackUnderflow(0x0600)))
         );
+
+        Ok(())
     }
 
     #[test]
-    fn run_program_hex_step_limit() {
-        let mut config = parse_args(&[String::from("--hex"), String::from("09 00 06")])
-            .expect("this config should not return an error");
+    fn run_program_hex_step_limit() -> Result<(), CliError> {
+        let mut config = parse_args(&[String::from("--hex"), String::from("09 00 06")])?;
         config.limit = 50;
 
         let run_output = run_program(config);
@@ -511,18 +512,32 @@ mod tests {
             run_output,
             Err(CliError::Execution(MachineError::StepLimit(50)))
         );
+
+        Ok(())
     }
 
     #[test]
-    fn run_program_hex_path_not_existing() {
-        let config = parse_args(&[String::from("--hex"), String::from("zz")])
-            .expect("this config should not return an error");
+    fn run_program_hex_path_not_existing() -> Result<(), CliError> {
+        let config = parse_args(&[String::from("--hex"), String::from("zz")])?;
+
+        let run_output = run_program(config);
+
+        assert_eq!(run_output, Err(CliError::Usage(String::from("zz"))));
+
+        Ok(())
+    }
+
+    #[test]
+    fn run_program_file_path_not_existing() -> Result<(), CliError> {
+        let config = parse_args(&[String::from("does-not-exist.bin")])?;
 
         let run_output = run_program(config);
 
         assert_eq!(
             run_output,
-            Err(CliError::FileUnreadable(String::from("zz")))
+            Err(CliError::FileUnreadable(String::from("does-not-exist.bin")))
         );
+
+        Ok(())
     }
 }
