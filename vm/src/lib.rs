@@ -1,9 +1,11 @@
+mod disasm;
 mod encoder;
 mod error;
 mod instruction;
 mod machine;
 mod opcode;
 
+pub use disasm::{Disassembly, disassemble_at};
 pub use encoder::{EncodeError, encode};
 pub use error::{LoadError, MachineError};
 pub use instruction::Instruction;
