@@ -44,7 +44,7 @@ fn disassemble_jnz() {
     assert_eq!(result, Ok(()));
 
     let disassembly = disassemble_at(&machine, PROGRAM_START);
-    assert_eq!(disassembly.text, "JNZ #$0602");
+    assert_eq!(disassembly.text, "JNZ $0602");
     assert_eq!(disassembly.length, 3);
 }
 
@@ -56,6 +56,6 @@ fn disassemble_load() {
     assert_eq!(result, Ok(()));
 
     let disassembly = disassemble_at(&machine, PROGRAM_START);
-    assert_eq!(disassembly.text, "LOAD #$0200");
+    assert_eq!(disassembly.text, "LOAD $0200");
     assert_eq!(disassembly.length, 3);
 }

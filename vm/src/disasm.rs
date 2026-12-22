@@ -30,7 +30,7 @@ pub fn disassemble_at(machine: &Machine, address: u16) -> Disassembly {
                 }
                 3 => {
                     let next_address = machine.read_address(address.wrapping_add(1));
-                    let text = format!("{} #${:04X}", opcode_info.mnemonic, next_address);
+                    let text = format!("{} ${:04X}", opcode_info.mnemonic, next_address);
                     Disassembly::new(text, opcode_info.length)
                 }
                 _ => Disassembly::new(String::from(opcode_info.mnemonic), opcode_info.length),
