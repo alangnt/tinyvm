@@ -1,4 +1,4 @@
-use tinyvm::{Machine, PROGRAM_START, disassemble_at};
+use tinyvm::{Machine, PROGRAM_START, disassemble_at, format_listing_line};
 
 #[test]
 fn disassemble_dup() {
@@ -83,4 +83,22 @@ fn disassemble_every_possible_byte() {
         let disassembly = disassemble_at(&machine, PROGRAM_START);
         assert!((1..=3).contains(&disassembly.length));
     }
+}
+
+#[test]
+fn format_listing_line_push() {
+    let text = format_listing_line(0x0600, &[0x01, 0x05], "PUSH #$05");
+    assert_eq!(text, "0600  01 05     PUSH #$05");
+}
+
+#[test]
+fn format_listing_line_dup() {
+    let text = format_listing_line(0x0602, &[0x03], "DUP");
+    assert_eq!(text, "0602  03        DUP");
+}
+
+#[test]
+fn format_listing_line_jnz() {
+    let text = format_listing_line(0x0607, &[0x0B, 0x02, 0x06], "JNZ $0602");
+    assert_eq!(text, "0607  0B 02 06  JNZ $0602");
 }
