@@ -59,3 +59,28 @@ fn disassemble_load() {
     assert_eq!(disassembly.text, "LOAD $0200");
     assert_eq!(disassembly.length, 3);
 }
+
+#[test]
+fn disassemble_end_of_memory() {
+    let mut machine = Machine::new();
+
+    machine.write_byte(0x09, 0xFFFF);
+    machine.write_byte(0x00, 0x0000);
+    machine.write_byte(0x06, 0x0001);
+
+    let disassembly = disassemble_at(&machine, 0xFFFF);
+    assert_eq!(disassembly.text, "JMP $0600");
+    assert_eq!(disassembly.length, 3);
+}
+
+#[test]
+fn disassemble_every_possible_byte() {
+    let mut machine = Machine::new();
+
+    for byte in 0..=255u8 {
+        machine.write_byte(byte, PROGRAM_START);
+
+        let disassembly = disassemble_at(&machine, PROGRAM_START);
+        assert!((1..=3).contains(&disassembly.length));
+    }
+}
