@@ -5,7 +5,7 @@ mod instruction;
 mod machine;
 mod opcode;
 
-pub use disasm::{Disassembly, disassemble_at};
+pub use disasm::{Disassembly, disassemble_at, format_listing_line};
 pub use encoder::{EncodeError, encode};
 pub use error::{LoadError, MachineError};
 pub use instruction::Instruction;

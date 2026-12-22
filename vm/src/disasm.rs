@@ -12,6 +12,12 @@ impl Disassembly {
     }
 }
 
+pub fn format_listing_line(address: u16, bytes: &[u8], text: &str) -> String {
+    let bytes_list: Vec<String> = bytes.iter().map(|byte| format!("{:02X}", byte)).collect();
+
+    format!("{:04X}  {:<8}  {}", address, bytes_list.join(" "), text)
+}
+
 pub fn disassemble_at(machine: &Machine, address: u16) -> Disassembly {
     let byte = machine.read_byte(address);
 
